@@ -67,6 +67,20 @@ Wrappers.<H2User>lambdaQuery()
 
 通过上述示例，你可以看到 MyBatis-Plus 提供了灵活且强大的类型处理器支持，使得在处理复杂数据类型时更加便捷。在使用时，请确保选择了正确的 JSON 处理器，并引入了相应的 JSON 解析库依赖。
 
+#### 在 Lambda Wrapper 中复用字段的 TypeHandler
+
+在 3.5.17 中，Lambda Wrapper 会自动为支持该映射的条件绑定字段上的 `@TableField(typeHandler = ...)`。从 3.5.18 开始，条件参数的自动映射默认关闭。升级后如果希望 `eq` 等支持映射的条件继续使用字段上的处理器，请先调用 `enableAutoMapping()`。
+
+以上面的 `User.otherInfo` 为例，`expectedOtherInfo` 是要匹配的 `OtherInfo` 对象。
+
+```java
+LambdaQueryWrapper<User> wrapper = Wrappers.<User>lambdaQuery()
+    .enableAutoMapping()
+    .eq(User::getOtherInfo, expectedOtherInfo);
+```
+
+`enableAutoMapping()` 控制的是 Lambda Wrapper 的条件参数绑定。查询结果的字段映射由实体的 `@TableName(autoResultMap = true)` 或 XML 中的 `resultMap` 配置。
+
 ## 自定义类型处理器
 
 在 MyBatis-Plus 中，除了使用内置的类型处理器外，开发者还可以根据需要自定义类型处理器。

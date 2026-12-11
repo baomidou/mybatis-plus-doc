@@ -67,6 +67,20 @@ Wrappers.<H2User>lambdaQuery()
 
 上記の例から、MyBatis-Plusが複雑なデータ型を扱う際に、より便利で強力な型ハンドラサポートを提供していることがわかります。使用する際は、正しいJSONハンドラを選択し、対応するJSON解析ライブラリの依存関係を導入していることを確認してください。
 
+#### Lambda Wrapper でフィールドの型ハンドラを再利用する
+
+3.5.17 では、Lambda Wrapper の対応する条件に対して、`@TableField(typeHandler = ...)` で指定した型ハンドラが自動で適用されます。3.5.18 以降、条件パラメータの自動マッピングはデフォルトで無効です。アップグレード後も `eq` などの対応する条件でフィールドの型ハンドラを使うには、先に `enableAutoMapping()` を呼び出します。
+
+以下は上記の `User.otherInfo` を使う例です。`expectedOtherInfo` には検索条件に指定する `OtherInfo` オブジェクトを渡します。
+
+```java
+LambdaQueryWrapper<User> wrapper = Wrappers.<User>lambdaQuery()
+    .enableAutoMapping()
+    .eq(User::getOtherInfo, expectedOtherInfo);
+```
+
+`enableAutoMapping()` は Lambda Wrapper の条件パラメータのバインドを制御します。検索結果のフィールドへのマッピングは、エンティティの `@TableName(autoResultMap = true)` または XML の `resultMap` で設定します。
+
 ## カスタム型ハンドラ
 
 MyBatis-Plusでは、組み込みの型ハンドラを使用する以外に、開発者は必要に応じてカスタム型ハンドラを定義できます。
