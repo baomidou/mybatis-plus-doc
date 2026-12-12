@@ -67,6 +67,20 @@ Wrappers.<H2User>lambdaQuery()
 
 Through the examples above, you can see that MyBatis-Plus provides flexible and powerful type handler support, making it more convenient to handle complex data types. When using them, ensure you select the correct JSON handler and include the corresponding JSON parsing library dependency.
 
+#### Reusing a Field's Type Handler in a Lambda Wrapper
+
+In 3.5.17, a Lambda Wrapper automatically uses the field's type handler for supported conditions such as `eq`. Since 3.5.18, that mapping is off by default. If a field declares a handler with `@TableField(typeHandler = ...)`, call `enableAutoMapping()` before adding the condition.
+
+The following example uses `User.otherInfo` from above. The `expectedOtherInfo` variable holds the `OtherInfo` object to match.
+
+```java
+LambdaQueryWrapper<User> wrapper = Wrappers.<User>lambdaQuery()
+    .enableAutoMapping()
+    .eq(User::getOtherInfo, expectedOtherInfo);
+```
+
+`enableAutoMapping()` controls Lambda Wrapper condition parameter binding. Configure query result mapping with the entity's `@TableName(autoResultMap = true)` or an XML `resultMap`.
+
 ## Custom Type Handlers
 
 In MyBatis-Plus, besides using the built-in type handlers, developers can also create custom type handlers as needed.
