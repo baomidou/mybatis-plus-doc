@@ -3,6 +3,43 @@ title: 更新日志
 description: 版本更新日志
 ---
 
+## [v3.5.19] 2026.11.30
+- refactor: 移除部分 3.5.x 已弃用 API，例如 `BaseMapper.deleteBatchIds`，请改用 `deleteByIds`。直接依赖 `mybatis-plus-jsqlparser-common` 的项目需改用对应的 JSqlParser 适配模块。
+- refactor: 弃用 Kotlin 专用 Wrapper 及 `Db` 的 Kotlin 链式入口，迁移至对应的 Lambda Wrapper 和链式 API。
+- fix: 补齐租户与数据权限拦截器在子查询等场景的过滤，修正防全表操作与乐观锁的条件判定。
+- fix: 修复分页 COUNT、页大小限制和 Hive 2 方言适配问题。
+- fix: 修正 Wrapper 的参数绑定、字段选择和 `HAVING` 处理，补齐嵌套条件的 SQL 注入检查，修复重复 SQL 参数及 `SqlRunner` 单个 `null` 参数的绑定。
+- fix: 修复 `ActiveRecord`、`Db` 和 `SqlRunner` 在 Spring 事务外的写入提交，释放事务内单独创建的批量会话。
+- fix: 修正批量大小、逻辑删除填充和批量删除审计，恢复反序列化后的 `ActiveRecord` 实体类型，查询未命中时跳过 `Db.getObj` 的转换回调。
+- fix: 修正 DDL 迁移历史的匹配与事务处理，完善代码生成器的字段类型、主键及索引识别。
+- opt: 完善 GraalVM Native Image 的 Mapper XML、反射元数据和 Lambda 支持。
+- feat: 新增 Apache Fory 1.7.7 解析缓存，Fury 升级至 0.10.3。两者默认关闭序列化代码生成，可通过 `withCodegen(true)` 开启。
+- opt: 更新 Kotlin 至 2.4.21、Jackson Databind 至 2.22.4 / 3.3.0。
+
+## [v3.5.18.1] 2026.10.27
+- fix: 隔离各 Starter 的配置，完善 Spring Boot 4 适配。
+- fix: 修复防全表操作拦截器处理 `OR` 条件时的空指针异常（#7195）。
+
+## [v3.5.18] 2026.10.21
+- fix: 修复常量条件绕过全表更新、删除校验，以及 `XOR` 条件下租户与数据权限过滤失效的问题。
+- fix: 修复同一 JVM 内多个默认主键生成器使用相同机器标识时产生重复 ID 的问题。
+- fix: `BaseMapper.selectOne` 兼容不支持 JDBC 游标的驱动，并在映射到第二行后停止。
+- fix: 补齐 `notIn` 参数映射，移除 `LIKE` 的字段参数映射，新增 Lambda Wrapper 自动映射开关。
+- fix: 恢复发布包的 JAR 清单、LICENSE 和 Maven POM，补齐 Fury 序列化注册。
+- feat: 新增多数据源插件，支持在环境变量中使用加密配置，新增 `ChainQuery.one(boolean throwEx)`。
+- feat: 支持 PolarDB Oracle 兼容模式，代码生成器支持识别 PostgreSQL 分区表。
+- opt: 默认 JSqlParser 升级至 5.4，保留 5.2 适配模块，并优化批量解析的 DEBUG 日志。
+
+## [v3.5.17] 2026.07.07
+- fix: 修复多租户下 `@Many` 查询失效（#6899）及防全表操作拦截器的 `schema` 校验问题（#7081）。
+- fix: 修复 `HashMap` 配置类型处理器异常（#6938）及 `saveOrUpdateBatch` 重复执行 `ParameterHandler` 的问题（#6905）。
+- fix: 调整 `mybatis-plus-spring` 的部分包名，解决 JDK 9+ 模块化下的包名冲突（#7027）。
+- feat: 新增 `mybatis-plus-spring-boot-native-image` 模块，修复 GraalVM Native Image 编译问题（#7056）。[示例](https://gitee.com/baomidou/mybatis-plus-native-image-demo)
+- feat: `Wrapper` 支持 XML 别名、自动识别类型处理器和 `eqOrIsNull`，`LambdaQueryWrapper` 支持 Groovy 和 Kotlin。
+- feat: 支持逻辑删除日期格式和更新自动填充，新增 `ITableFieldMetaInfoCustomizer` 扩展代码生成器字段元数据。
+- opt: 为 `MybatisEnumTypeHandler` 增加缓存，优化主键生成、SQL 拼接、游标查询和 JSON 类型处理。
+- opt: `executeBatch` 根据影响行数返回结果，支持自定义 `TableInfo` 实例，并将 `LambdaQueryWrapper.sqlSelect` 改为 `protected`。
+
 ## [v3.5.16] 2026.1.11
 - fix: 修复`Jackson3TypeHandler`自定义`ObjectMapper`无效
 - fix: 处理代码生成器`PackageConfig`指定模块为空时拼接错误
