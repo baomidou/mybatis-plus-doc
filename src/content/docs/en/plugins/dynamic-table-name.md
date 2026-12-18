@@ -4,77 +4,53 @@ sidebar:
   order: 5
 ---
 
-In database application development, we sometimes need to query different tables based on different conditions. MyBatis-Plus provides a dynamic table name plugin called `DynamicTableNameInnerInterceptor`, which allows us to dynamically change table names in SQL statements at runtime. This is particularly useful for handling table sharding logic.
+Dynamic table name interceptors replace a logical table name with a physical one before SQL execution. For example, a query for orders from 2025 can use `orders_2025` in place of `orders`.
 
-## Plugin Introduction
+## Choose a parser
 
-`DynamicTableNameInnerInterceptor` is an interceptor provided by MyBatis-Plus that can dynamically replace table names according to configured rules before executing SQL statements. This feature is very useful when dealing with table sharding logic, such as storing data in different tables based on dates.
+Both implementations use a `TableNameHandler` to choose the physical table. Register only one implementation for a given rule.
 
-## Quick Start
+- `DynamicTableNameInnerInterceptor` uses the built-in `TableNameParser` to locate and replace table names, preserving the rest of the SQL text.
+- `DynamicTableNameJsqlParserInnerInterceptor` parses and regenerates SQL with JSqlParser. Use it for structured queries such as joins and subqueries. Add the appropriate [JSqlParser module](/en/getting-started/install/).
 
-### Configuring the Interceptor
+## Spring Boot configuration
 
-In your Spring Boot configuration class, add `DynamicTableNameInnerInterceptor` to the interceptor chain and configure the table name handler:
+This example replaces only `orders` and leaves other table names unchanged.
 
 ```java
-import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
-import com.baomidou.mybatisplus.extension.plugins.inner.DynamicTableNameInnerInterceptor;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-
-@Configuration
-public class MybatisPlusConfig {
-
-    @Bean
-    public MybatisPlusInterceptor mybatisPlusInterceptor() {
-        MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
-        DynamicTableNameInnerInterceptor dynamicTableNameInnerInterceptor = new DynamicTableNameInnerInterceptor();
-        dynamicTableNameInnerInterceptor.setTableNameHandler((sql, tableName) -> {
-            // 获取参数方法
-            Map<String, Object> paramMap = RequestDataHelper.getRequestData();
-            paramMap.forEach((k, v) -> System.err.println(k + "----" + v));
-
-            String year = "_2018";
-            int random = new Random().nextInt(10);
-            if (random % 2 == 1) {
-                year = "_2019";
-            }
-            return tableName + year;
-        });
-        interceptor.addInnerInterceptor(dynamicTableNameInnerInterceptor);
-        return interceptor;
-    }
+@Bean
+public DynamicTableNameInnerInterceptor dynamicTableNameInterceptor() {
+    return new DynamicTableNameInnerInterceptor((sql, tableName) ->
+        "orders".equalsIgnoreCase(tableName) ? "orders_2025" : tableName);
 }
 ```
 
-In this example, we define a table name handler that decides whether to set the table name suffix to `_2018` or `_2019` based on a random number.
-
-### Using Dynamic Table Names
-
-In your Mapper interface, you don't need to specify dynamic table names explicitly, as table names will be dynamically processed by the interceptor at runtime.
+To use JSqlParser, replace the bean above with this one.
 
 ```java
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-
-public interface UserMapper extends BaseMapper<User> {
-    // ...
+@Bean
+public DynamicTableNameJsqlParserInnerInterceptor dynamicTableNameInterceptor() {
+    return new DynamicTableNameJsqlParserInnerInterceptor((sql, tableName) ->
+        "orders".equalsIgnoreCase(tableName) ? "orders_2025" : tableName);
 }
 ```
 
-When executing queries, MyBatis-Plus will automatically replace table names with the actual table names.
+By default, if JSqlParser cannot parse a statement, the interceptor falls back to `TableNameParser`. If fallback also throws, the interceptor raises `MybatisPlusException`. With `setIgnoreException(true)`, a failure returns the original SQL, which may access the original table.
 
-## Important Notes
+In this query, only the orders table changes. The customers table stays the same.
 
-- To prevent accidental replacements, it's recommended to define dynamic table names with more complexity, such as using a prefix like `mp_dt_`.
-- Ensure your table name rules don't lead to security issues like SQL injection.
-- When configuring dynamic table names, consider database compatibility to ensure the replaced table names comply with your database's naming rules.
+```sql
+-- Before
+SELECT o.id, c.name FROM orders o JOIN customers c ON c.id = o.customer_id;
 
-## Example Project
+-- After
+SELECT o.id, c.name FROM orders_2025 o JOIN customers c ON c.id = o.customer_id;
+```
 
-To better understand how to use `DynamicTableNameInnerInterceptor`, you can refer to the official example project:
+:::caution
+Choose table names from a server-side allowlist or a validated routing rule. Never concatenate raw request values into table names.
+:::
+
+## Sample project
 
 - 👉 [mybatis-plus-sample-dynamic-tablename](https://gitee.com/baomidou/mybatis-plus-samples/tree/master/mybatis-plus-sample-dynamic-tablename)
-
-This example project demonstrates how to dynamically query different user tables based on the year.
-
-`DynamicTableNameInnerInterceptor` is a powerful tool that helps you easily handle dynamic table name scenarios. With proper configuration, you can let MyBatis-Plus automatically handle complex table sharding logic, thereby improving development efficiency. Remember to follow best practices when using it to ensure system security and stability.

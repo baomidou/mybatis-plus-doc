@@ -4,77 +4,53 @@ sidebar:
   order: 5
 ---
 
-在数据库应用程序开发中，我们有时需要根据不同的条件查询不同的表。MyBatis-Plus 提供了一个动态表名插件 `DynamicTableNameInnerInterceptor`，它允许我们在运行时动态地改变 SQL 语句中的表名，这对于处理分表逻辑非常有用。
+动态表名插件在 SQL 执行前将逻辑表名替换为实际表名。例如，按年分表时，可以把 `orders` 替换为 `orders_2025`。
 
-## 插件简介
+## 选择解析方式
 
-`DynamicTableNameInnerInterceptor` 是 MyBatis-Plus 提供的一个拦截器，它可以在执行 SQL 语句之前，根据配置的规则动态地替换表名。这个功能在处理分表逻辑时非常有用，比如根据日期将数据存储在不同的表中。
+两种实现都通过 `TableNameHandler` 指定替换规则。对同一条规则，选择一种实现即可。
 
-## 快速开始
+- `DynamicTableNameInnerInterceptor` 使用内置的 `TableNameParser` 定位并替换表名，保留其余 SQL 文本。
+- `DynamicTableNameJsqlParserInnerInterceptor` 使用 JSqlParser 解析 SQL 结构并重新生成 SQL，适合需要识别子查询、联表等结构的场景。使用前请引入对应的 [JSqlParser 适配模块](/getting-started/install/)。
 
-### 配置拦截器
+## Spring Boot 配置
 
-在你的 Spring Boot 配置类中，添加 `DynamicTableNameInnerInterceptor` 到拦截器链中，并配置表名处理器：
+下面的示例只替换 `orders`，其他表名原样返回。
 
 ```java
-import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
-import com.baomidou.mybatisplus.extension.plugins.inner.DynamicTableNameInnerInterceptor;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-
-@Configuration
-public class MybatisPlusConfig {
-
-    @Bean
-    public MybatisPlusInterceptor mybatisPlusInterceptor() {
-        MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
-        DynamicTableNameInnerInterceptor dynamicTableNameInnerInterceptor = new DynamicTableNameInnerInterceptor();
-        dynamicTableNameInnerInterceptor.setTableNameHandler((sql, tableName) -> {
-            // 获取参数方法
-            Map<String, Object> paramMap = RequestDataHelper.getRequestData();
-            paramMap.forEach((k, v) -> System.err.println(k + "----" + v));
-
-            String year = "_2018";
-            int random = new Random().nextInt(10);
-            if (random % 2 == 1) {
-                year = "_2019";
-            }
-            return tableName + year;
-        });
-        interceptor.addInnerInterceptor(dynamicTableNameInnerInterceptor);
-        return interceptor;
-    }
+@Bean
+public DynamicTableNameInnerInterceptor dynamicTableNameInterceptor() {
+    return new DynamicTableNameInnerInterceptor((sql, tableName) ->
+        "orders".equalsIgnoreCase(tableName) ? "orders_2025" : tableName);
 }
 ```
 
-在这个例子中，我们定义了一个表名处理器，它会根据随机数决定将表名后缀设置为 `_2018` 或 `_2019`。
-
-### 使用动态表名
-
-在你的 Mapper 接口中，不需要特别指定动态表名，因为表名将在运行时由拦截器动态处理。
+如果选择 JSqlParser，使用下面的 Bean 替换上面的 Bean。
 
 ```java
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-
-public interface UserMapper extends BaseMapper<User> {
-    // ...
+@Bean
+public DynamicTableNameJsqlParserInnerInterceptor dynamicTableNameInterceptor() {
+    return new DynamicTableNameJsqlParserInnerInterceptor((sql, tableName) ->
+        "orders".equalsIgnoreCase(tableName) ? "orders_2025" : tableName);
 }
 ```
 
-当执行查询时，MyBatis-Plus 会自动将表名替换为实际的表名。
+默认情况下，JSqlParser 无法解析 SQL 时会回退到 `TableNameParser`。如果回退也抛出异常，插件会抛出 `MybatisPlusException`。设置 `setIgnoreException(true)` 会在处理失败时返回原始 SQL，可能访问未分表的原表。
 
-## 注意事项
+例如，下面的查询只替换订单表，保留关联的客户表。
 
-- 为了防止误替换，建议将动态表名定义得复杂一些，例如使用前缀 `mp_dt_`。
-- 确保你的表名规则不会导致 SQL 注入等安全问题。
-- 在配置动态表名时，要考虑到数据库的兼容性，确保替换后的表名符合数据库的命名规则。
+```sql
+-- 替换前
+SELECT o.id, c.name FROM orders o JOIN customers c ON c.id = o.customer_id;
+
+-- 替换后
+SELECT o.id, c.name FROM orders_2025 o JOIN customers c ON c.id = o.customer_id;
+```
+
+:::caution
+使用服务端维护的表名白名单或已校验的分表规则。不要直接拼接请求参数生成表名。
+:::
 
 ## 示例项目
 
-为了更好地理解如何使用 `DynamicTableNameInnerInterceptor`，你可以参考官方提供的示例项目：
-
 - 👉 [mybatis-plus-sample-dynamic-tablename](https://gitee.com/baomidou/mybatis-plus-samples/tree/master/mybatis-plus-sample-dynamic-tablename)
-
-这个示例项目展示了如何根据年份动态地查询不同的用户表。
-
-`DynamicTableNameInnerInterceptor` 是一个强大的工具，它可以帮助你轻松地处理动态表名的场景。通过合理配置，你可以让 MyBatis-Plus 自动为你处理复杂的分表逻辑，从而提高开发效率。记得在使用时遵循最佳实践，确保系统的安全性和稳定性。

@@ -4,94 +4,108 @@ sidebar:
   order: 1
 ---
 
-MyBatis-Plus provides a series of powerful plugins to enhance MyBatis functionality. These plugins utilize `MybatisPlusInterceptor` to intercept and augment the MyBatis execution process. Below is a detailed introduction and usage guide for these plugins.
-
-:::note
-Version Requirement: 3.4.0 and above
-:::
-
 ## MybatisPlusInterceptor Overview
 
-`MybatisPlusInterceptor` is the core plugin of MyBatis-Plus. It proxies MyBatis's `Executor#query`, `Executor#update`, and `StatementHandler#prepare` methods, allowing custom logic to be inserted before and after the execution of these methods.
+`MybatisPlusInterceptor` is the plugin registered with MyBatis. It manages a list of `InnerInterceptor` instances, each responsible for a feature such as pagination or tenant isolation.
 
-### Properties
+### Built-in plugins
 
-`MybatisPlusInterceptor` has one key property, `interceptors`, which is a collection of type `List<InnerInterceptor>` used to store all the internal interceptors to be applied.
+| Feature | Implementation |
+| --- | --- |
+| [Pagination](/en/plugins/pagination/) | `PaginationInnerInterceptor` |
+| [Multi-tenancy](/en/plugins/tenant/) | `TenantLineInnerInterceptor` |
+| [Data permissions](/en/plugins/data-permission/) | `DataPermissionInterceptor` |
+| [Dynamic table names](/en/plugins/dynamic-table-name/) | `DynamicTableNameInnerInterceptor`, `DynamicTableNameJsqlParserInnerInterceptor` |
+| [Data source routing](/en/guides/dynamic-datasource/) | `ShardingInnerInterceptor` |
+| [Runtime placeholder replacement](/en/plugins/replace-placeholder/) | `ReplacePlaceholderInnerInterceptor` |
+| [Optimistic locking](/en/plugins/optimistic-locker/) | `OptimisticLockerInnerInterceptor` |
+| [Block full-table updates and deletes](/en/plugins/block-attack/) | `BlockAttackInnerInterceptor` |
+| [SQL checks (deprecated)](/en/plugins/illegal-sql-intercept/) | `IllegalSQLInnerInterceptor` |
+| [Data change recording (deprecated)](/en/plugins/data-change-recorder/) | `DataChangeRecorderInnerInterceptor` |
+
+:::note[Plugin order]
+When using multiple plugins, register them in the following recommended order.
+
+1. Data source routing and runtime placeholder replacement
+2. Multi-tenancy, data permissions, and dynamic table names
+3. Optimistic locking
+4. Full-table update and delete protection, SQL checks (deprecated), and data change recording (deprecated)
+5. **Pagination (register last)**
+
+When a total is requested, the pagination interceptor executes a `COUNT` query in `willDoQuery`. If tenant or data permission interceptors come after pagination, the generated `COUNT` SQL may omit their filters and report a total that differs from the number of accessible rows.
+:::
 
 ### InnerInterceptor Interface
 
-All plugins provided by MyBatis-Plus implement the `InnerInterceptor` interface, which defines the basic behavior of a plugin. Currently, MyBatis-Plus offers the following plugins:
+Override only the methods you need. By default, `willDoQuery` and `willDoUpdate` return `true`. The other methods do nothing.
 
-- **Automatic Pagination**: `PaginationInnerInterceptor`
-- **Multi-tenancy**: `TenantLineInnerInterceptor`
-- **Dynamic Table Name**: `DynamicTableNameInnerInterceptor`
-- **Optimistic Lock**: `OptimisticLockerInnerInterceptor`
-- **SQL Performance Specification**: `IllegalSQLInnerInterceptor`
-- **Block Full Table Update & Delete**: `BlockAttackInnerInterceptor`
+| Method | When it runs and what it does |
+| --- | --- |
+| `willDoQuery` | Before a regular query. Returning `false` skips the query and makes the executor return an empty list. |
+| `beforeQuery` | Before a regular query executes. Use `BoundSql` to modify the SQL for this query. |
+| `willDoUpdate` | Before an insert, update, or delete. Returning `false` skips the write and makes the executor return `-1`. |
+| `beforeUpdate` | Processes parameters before a write, for example to set an optimistic lock version. |
+| `beforePrepare` | Checks or rewrites SQL before `StatementHandler.prepare` creates a JDBC statement. |
+| `beforeGetBoundSql` | Runs before `StatementHandler.getBoundSql` returns the SQL with the `BATCH` and `REUSE` executors. |
+| `setProperties` | Receives properties for this interceptor when configuring plugins in MyBatis XML. |
 
-:::note[Note]
+## Custom InnerInterceptor
 
-When using multiple plugins, pay attention to their order. The recommended order is:
-
-1. Multi-tenancy, Dynamic Table Name
-2. Pagination, Optimistic Lock
-3. SQL Performance Specification, Block Full Table Update & Delete
-
-In summary: Plugins that perform a single transformation on the SQL should be added first, while plugins that do not transform the SQL should be added last.
-
-:::
-
-## Usage Examples
-
-### Spring Configuration
-
-In Spring configuration, you need to create an instance of `MybatisPlusInterceptor` and add it to MyBatis's plugin list. Here is a configuration example for the pagination plugin:
-
-```xml
-<bean id="sqlSessionFactory" class="com.baomidou.mybatisplus.extension.spring.MybatisSqlSessionFactoryBean">
-    <!-- Other properties omitted -->
-    <property name="configuration" ref="configuration"/>
-    <property name="plugins">
-        <array>
-            <ref bean="mybatisPlusInterceptor"/>
-        </array>
-    </property>
-</bean>
-
-<bean id="mybatisPlusInterceptor" class="com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor">
-    <property name="interceptors">
-        <list>
-            <ref bean="paginationInnerInterceptor"/>
-        </list>
-    </property>
-</bean>
-
-<bean id="paginationInnerInterceptor" class="com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor">
-    <!-- For a single database type, it is recommended to configure this value to avoid fetching the database type for every pagination query -->
-    <constructor-arg name="dbType" value="H2"/>
-</bean>
-```
-
-### Spring Boot Configuration
-
-In a Spring Boot project, you can add plugins via Java configuration:
+This interceptor logs the mapped statement ID before a regular query.
 
 ```java
-@Configuration
-@MapperScan("scan.your.mapper.package")
-public class MybatisPlusConfig {
+import com.baomidou.mybatisplus.extension.plugins.inner.InnerInterceptor;
+import org.apache.ibatis.executor.Executor;
+import org.apache.ibatis.logging.Log;
+import org.apache.ibatis.logging.LogFactory;
+import org.apache.ibatis.mapping.BoundSql;
+import org.apache.ibatis.mapping.MappedStatement;
+import org.apache.ibatis.session.ResultHandler;
+import org.apache.ibatis.session.RowBounds;
 
-    /**
-     * Add pagination plugin
-     */
-    @Bean
-    public MybatisPlusInterceptor mybatisPlusInterceptor() {
-        MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
-        interceptor.addInnerInterceptor(new PaginationInnerInterceptor(DbType.H2));
-        return interceptor;
+public class QueryLogInterceptor implements InnerInterceptor {
+    private static final Log LOG = LogFactory.getLog(QueryLogInterceptor.class);
+
+    @Override
+    public void beforeQuery(Executor executor, MappedStatement ms, Object parameter,
+                            RowBounds rowBounds, ResultHandler resultHandler, BoundSql boundSql) {
+        LOG.debug(ms.getId());
     }
 }
 ```
+
+## Usage Examples
+
+### Spring Boot Configuration
+
+With the default MyBatis-Plus Starter configuration, **register only the `InnerInterceptor` beans**. If at least one exists and no `MybatisPlusInterceptor` bean is defined, the starter creates one and adds the inner interceptors to it.
+
+By default, Spring injects `InnerInterceptor` beans in registration order. Use `@Order` to control the order of multiple beans. Lower values run first. This example registers the query logger above and pagination. Add the appropriate JSqlParser module for [pagination](/en/plugins/pagination/).
+
+```java
+import com.baomidou.mybatisplus.annotation.DbType;
+import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
+
+@Configuration
+public class MybatisPlusConfig {
+    @Bean
+    @Order(1)
+    public QueryLogInterceptor queryLogInterceptor() {
+        return new QueryLogInterceptor();
+    }
+
+    @Bean
+    @Order(2)
+    public PaginationInnerInterceptor paginationInnerInterceptor() {
+        return new PaginationInnerInterceptor(DbType.H2);
+    }
+}
+```
+
+If you declare your own `MybatisPlusInterceptor` bean, the starter does not add other `InnerInterceptor` beans to it. Call `addInnerInterceptor` on that instance in the desired order.
 
 ### mybatis-config.xml Configuration
 
@@ -108,73 +122,93 @@ If you are using XML configuration, you can add the plugin in `mybatis-config.xm
 
 ## Interceptor Ignore Annotation @InterceptorIgnore
 
-The `@InterceptorIgnore` annotation can be used to ignore interception by specific plugins. This annotation has multiple attributes corresponding to different plugins. If an attribute has no value, it defaults to `false`, meaning the corresponding plugin is not ignored; if set to `true`, the corresponding plugin is ignored.
+Use `@InterceptorIgnore` to skip selected plugins. The annotation defaults `dataPermission` to `"1"`. To skip tenant filtering while keeping data permission checks, use `@InterceptorIgnore(tenantLine = "1", dataPermission = "0")`.
 
 ## Manually Setting Interceptor Ignore Execution Strategy
 
-Starting from version `3.5.3`, you can manually set the interceptor ignore execution strategy, which is more flexible than using annotations. However, you need to manually close the invocation method.
+Use `InterceptorIgnoreHelper.execute` to temporarily skip selected plugins. It clears the current thread’s strategy whether the callback returns or throws. You do not need to call `clearIgnoreStrategy()` yourself.
+
+These examples skip tenant filtering for the duration of the callback. Pass a `Supplier<T>` to return a value or a `Runnable` when no result is needed.
 
 ```java
-// Please try to use a try-finally block to ensure proper closure
-try { 
-    // Set to ignore the tenant plugin
+IgnoreStrategy strategy = IgnoreStrategy.builder().tenantLine(true).build();
+
+// Supplier<T>
+User user = InterceptorIgnoreHelper.execute(strategy, () -> userMapper.selectById(id));
+
+// Runnable
+InterceptorIgnoreHelper.execute(strategy, () -> {
+    userMapper.updateById(entity);
+});
+```
+
+:::caution
+The thread-local strategy takes precedence over `@InterceptorIgnore`. Avoid nesting `execute` calls or combining them with `handle`. The inner call clears the strategy on exit without restoring the outer settings.
+:::
+
+When calling `handle` manually, always clear the strategy in a `finally` block.
+
+```java
+try {
     InterceptorIgnoreHelper.handle(IgnoreStrategy.builder().tenantLine(true).build());
-    // Execute logic ..
+    userMapper.updateById(entity);
 } finally {
-    // Close the ignore strategy
-	InterceptorIgnoreHelper.clearIgnoreStrategy();
+    InterceptorIgnoreHelper.clearIgnoreStrategy();
 }
 ```
 
 ## Local Cache SQL Parsing
 
-MyBatis-Plus supports local caching of SQL parsing, which is particularly effective for plugins like pagination and tenant. You can set the cache handler via a static code block:
+SQL parsing results are not cached by default. MyBatis-Plus provides four `JsqlParseCache` implementations. All use Caffeine and differ in how they serialize parsed SQL.
+
+| Implementation | Serialization | Serialization dependency |
+| --- | --- | --- |
+| `JdkSerialCaffeineJsqlParseCache` | JDK | None |
+| `FstSerialCaffeineJsqlParseCache` | FST | `de.ruedigermoeller:fst` |
+| `FurySerialCaffeineJsqlParseCache` | Apache Fury | `org.apache.fury:fury-core` |
+| `ForySerialCaffeineJsqlParseCache` | Apache Fory | `org.apache.fory:fory-core` |
+
+Include `com.github.ben-manes.caffeine:caffeine` and the serialization dependency for your chosen implementation. This example uses JDK serialization and caches up to 1,024 entries for five seconds after each write.
 
 ```java
 static {
-    // Default supports serialization FstSerialCaffeineJsqlParseCache, JdkSerialCaffeineJsqlParseCache
     JsqlParserGlobal.setJsqlParseCache(new JdkSerialCaffeineJsqlParseCache(
-      (cache) -> cache.maximumSize(1024)
-      .expireAfterWrite(5, TimeUnit.SECONDS))
-    );
+        cache -> cache.maximumSize(1024).expireAfterWrite(5, TimeUnit.SECONDS)
+    ));
 }
 ```
+
+### Choosing a serializer
+
+See the [timing section of the JSqlParser module README](https://github.com/baomidou/mybatis-plus/blob/3.0/mybatis-plus-jsqlparser-support/README.md#耗时观测). Give the following prompt to an AI that can access the MyBatis-Plus repository and run tests.
+
+```text
+Follow the timing instructions in mybatis-plus-jsqlparser-support/README.md.
+Run JsqlParserSerialPerfTest for JSqlParser 5.4, 5.2, 5.0 and 4.9.
+Compare direct parsing, serialization and deserialization times (ms/op) in a Markdown table.
+Separate warmup and measured results. Briefly explain the trade-offs and limitations of this run.
+```
+
 ## Setting SQL Parser Thread Pool
 
-Starting from version 3.5.6, JSQLParser (4.9) supports thread pool reuse for parsing, which can reduce performance overhead caused by repeatedly creating thread pools.
+The default thread count is `(Runtime.getRuntime().availableProcessors() + 1) / 2`. You can configure a custom pool at startup and close it on shutdown.
 
-The default creates a fixed thread pool core count: (Runtime.getRuntime().availableProcessors() + 1) / 2
-
-If the default thread pool method does not suit your actual deployment scenario, use the following method to specify your custom thread pool. Note that you are responsible for properly closing any thread pool you create yourself.
 ```java
 static {
-	// 3.5.6 ~ 3.5.11 Use static variable assignment
-	JsqlParserGlobal.executorService = xxxxx;
-	// Starting from 3.5.11, use the setExecutorService method for setting
-	JsqlParserGlobal.setExecutorService(....);
+    ExecutorService pool = Executors.newFixedThreadPool(4);
+    JsqlParserGlobal.setExecutorService(pool, new Thread(pool::shutdown));
 }
 ```
 
-## Setting JsqlParser Processing Methods
-If you need to process the SQL statements handled by JsqlParser, specify it via the following method. The processed SQL string is then passed to the parser for analysis.
+## Custom SQL parsing
+
+Use `setParserSingleFunc` for a single statement and `setParserMultiFunc` for multiple statements. This example reuses the current parser thread pool.
+
 ```java
-/*
-For 3.5.6~3.5.11, use JsqlParserGlobal.executorService
-For 3.5.11+: Use JsqlParserGlobal.getExecutorService()
-For versions below 3.5.6, you can only use:
-CCJSqlParserUtil.parseStatements(sql);
-CCJSqlParserUtil.parse(sql)
-**/ 
 static {
-        JsqlParserGlobal.setParserMultiFunc((sql)-> {
-            System.out.println("Parsing SQL:" + sql);
-            return CCJSqlParserUtil.parseStatements(sql, JsqlParserGlobal.getExecutorService(), null);
-        });
-        JsqlParserGlobal.setParserSingleFunc((sql)-> {
-            System.out.println("Parsing SQL:" + sql);
-            return CCJSqlParserUtil.parse(sql, JsqlParserGlobal.getExecutorService(), null);
-        });
+    JsqlParserGlobal.setParserSingleFunc(sql ->
+        CCJSqlParserUtil.parse(sql, JsqlParserGlobal.getExecutorService(), null));
+    JsqlParserGlobal.setParserMultiFunc(sql ->
+        CCJSqlParserUtil.parseStatements(sql, JsqlParserGlobal.getExecutorService(), null));
 }
 ```
-
-The above is a detailed introduction and usage guide for the core plugins of MyBatis-Plus. Using these plugins, you can significantly enhance MyBatis functionality and improve development efficiency.

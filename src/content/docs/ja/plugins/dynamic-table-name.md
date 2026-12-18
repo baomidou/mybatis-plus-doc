@@ -4,77 +4,53 @@ sidebar:
   order: 5
 ---
 
-データベースアプリケーション開発において、異なる条件に基づいて異なるテーブルをクエリする必要がある場合があります。MyBatis-Plusは動的テーブル名プラグイン `DynamicTableNameInnerInterceptor` を提供しており、実行時にSQL文のテーブル名を動的に変更することができます。これはテーブル分割ロジックを扱う際に非常に有用です。
+動的テーブル名プラグインは SQL の実行前に論理テーブル名を実際のテーブル名に置き換えます。例えば、年ごとに分割したテーブルでは `orders` を `orders_2025` に変更できます。
 
-## プラグイン概要
+## 解析方法の選択
 
-`DynamicTableNameInnerInterceptor` はMyBatis-Plusが提供するインターセプターで、SQL文を実行する前に設定されたルールに基づいてテーブル名を動的に置換することができます。この機能は、日付に基づいてデータを異なるテーブルに保存するなど、テーブル分割ロジックを扱う際に非常に有用です。
+どちらの実装も `TableNameHandler` で置換規則を指定します。同じ規則には一方だけを登録してください。
 
-## クイックスタート
+- `DynamicTableNameInnerInterceptor` は組み込みの `TableNameParser` でテーブル名を特定し、ほかの SQL テキストを維持したまま置き換えます。
+- `DynamicTableNameJsqlParserInnerInterceptor` は JSqlParser で SQL を解析して再生成します。サブクエリや結合を含む SQL に適しています。対応する [JSqlParser モジュール](/ja/getting-started/install/)を追加してください。
 
-### インターセプターの設定
+## Spring Boot の設定
 
-Spring Bootの設定クラスで、`DynamicTableNameInnerInterceptor` をインターセプターチェーンに追加し、テーブル名ハンドラーを設定します：
+次の例では `orders` だけを置き換え、それ以外のテーブル名はそのまま返します。
 
 ```java
-import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
-import com.baomidou.mybatisplus.extension.plugins.inner.DynamicTableNameInnerInterceptor;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-
-@Configuration
-public class MybatisPlusConfig {
-
-    @Bean
-    public MybatisPlusInterceptor mybatisPlusInterceptor() {
-        MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
-        DynamicTableNameInnerInterceptor dynamicTableNameInnerInterceptor = new DynamicTableNameInnerInterceptor();
-        dynamicTableNameInnerInterceptor.setTableNameHandler((sql, tableName) -> {
-            // パラメータ取得方法
-            Map<String, Object> paramMap = RequestDataHelper.getRequestData();
-            paramMap.forEach((k, v) -> System.err.println(k + "----" + v));
-
-            String year = "_2018";
-            int random = new Random().nextInt(10);
-            if (random % 2 == 1) {
-                year = "_2019";
-            }
-            return tableName + year;
-        });
-        interceptor.addInnerInterceptor(dynamicTableNameInnerInterceptor);
-        return interceptor;
-    }
+@Bean
+public DynamicTableNameInnerInterceptor dynamicTableNameInterceptor() {
+    return new DynamicTableNameInnerInterceptor((sql, tableName) ->
+        "orders".equalsIgnoreCase(tableName) ? "orders_2025" : tableName);
 }
 ```
 
-この例では、乱数に基づいてテーブル名の接尾辞を `_2018` または `_2019` に設定するテーブル名ハンドラーを定義しています。
-
-### 動的テーブル名の使用
-
-Mapperインターフェースでは、動的テーブル名を特別に指定する必要はありません。テーブル名は実行時にインターセプターによって動的に処理されます。
+JSqlParser を使う場合は、上記の Bean を次の Bean に置き換えます。
 
 ```java
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-
-public interface UserMapper extends BaseMapper<User> {
-    // ...
+@Bean
+public DynamicTableNameJsqlParserInnerInterceptor dynamicTableNameInterceptor() {
+    return new DynamicTableNameJsqlParserInnerInterceptor((sql, tableName) ->
+        "orders".equalsIgnoreCase(tableName) ? "orders_2025" : tableName);
 }
 ```
 
-クエリを実行すると、MyBatis-Plusは自動的にテーブル名を実際のテーブル名に置換します。
+既定では JSqlParser が SQL を解析できない場合、`TableNameParser` で再試行します。再試行でも例外が発生すると `MybatisPlusException` が送出されます。`setIgnoreException(true)` を設定すると処理失敗時に元の SQL が返され、分割前のテーブルにアクセスする可能性があります。
 
-## 注意事項
+次の例では注文テーブルのみが置き換わり、顧客テーブルは変更されません。
 
-- 誤った置換を防ぐために、動的テーブル名は `mp_dt_` のようなプレフィックスを使用するなど、複雑に定義することをお勧めします。
-- テーブル名のルールがSQLインジェクションなどのセキュリティ問題を引き起こさないようにしてください。
-- 動的テーブル名を設定する際は、データベースの互換性を考慮し、置換後のテーブル名がデータベースの命名規則に準拠していることを確認してください。
+```sql
+-- 置換前
+SELECT o.id, c.name FROM orders o JOIN customers c ON c.id = o.customer_id;
+
+-- 置換後
+SELECT o.id, c.name FROM orders_2025 o JOIN customers c ON c.id = o.customer_id;
+```
+
+:::caution
+テーブル名はサーバー側の許可リストまたは検証済みの振り分け規則で決定してください。リクエスト値を直接連結しないでください。
+:::
 
 ## サンプルプロジェクト
 
-`DynamicTableNameInnerInterceptor` の使用方法をよりよく理解するために、公式が提供するサンプルプロジェクトを参照できます：
-
 - 👉 [mybatis-plus-sample-dynamic-tablename](https://gitee.com/baomidou/mybatis-plus-samples/tree/master/mybatis-plus-sample-dynamic-tablename)
-
-このサンプルプロジェクトは、年次に基づいて異なるユーザーテーブルを動的にクエリする方法を示しています。
-
-`DynamicTableNameInnerInterceptor` は強力なツールであり、動的テーブル名のシナリオを簡単に処理するのに役立ちます。適切に設定することで、MyBatis-Plusが複雑なテーブル分割ロジックを自動的に処理し、開発効率を向上させることができます。使用時にはベストプラクティスに従い、システムの安全性と安定性を確保するようにしてください。
