@@ -4,7 +4,7 @@ sidebar:
   order: 16
 ---
 
-MyBatis-Plus 提供了数据安全保护功能，旨在防止因开发人员流动而导致的敏感信息泄露。从3.3.2版本开始，MyBatis-Plus 支持通过加密配置和数据安全措施来增强数据库的安全性。
+MyBatis-Plus 支持加密数据库连接信息，避免在配置文件中保存明文密码。
 
 ## 配置安全
 
@@ -36,7 +36,7 @@ String encryptedData = AES.encrypt(data, randomKey);
 
 在启动应用程序时，通过命令行参数。
 
-自3.5.10开始支持系统属性与环境变量传递密钥.
+也可以通过系统属性或环境变量传递密钥。
 
 ```txt
 // Jar 启动参数示例（在IDEA中设置Program arguments，或在服务器上设置为启动环境变量）

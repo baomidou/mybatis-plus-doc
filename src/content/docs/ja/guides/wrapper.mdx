@@ -1268,7 +1268,7 @@ SELECT * FROM user WHERE id NOT IN (select id from other_table where id < 3)
 
 :::
 
-### eqSql <Badge text="Since 3.5.6" type="error"/>
+### eqSql
 
 `eqSql` メソッドは、MyBatis-Plus においてクエリ条件を構築するための高度なメソッドの一つで、フィールドが SQL 文の結果と等しい（EQ）ことを設定することができます。このメソッドは、フィールドの値とサブクエリの結果を比較する必要があるシナリオに特に適しています。
 
@@ -1320,7 +1320,7 @@ SELECT * FROM user WHERE id = (select MAX(id) from table)
 
 :::
 
-### gtSql <Badge text="Since 3.4.3.2" type="error"/>
+### gtSql
 
 `gtSql` メソッドは、MyBatis-Plus において、フィールドが特定の SQL 文の結果より大きい（GT）条件を設定するための高度なメソッドの一つです。
 
@@ -1372,7 +1372,7 @@ SELECT * FROM user WHERE id > (select id from table where name = 'xx')
 
 :::
 
-### geSql <Badge text="Since 3.4.3.2" type="error"/>
+### geSql
 
 `geSql` メソッドは、MyBatis-Plus においてクエリ条件を構築するための高度なメソッドの一つで、フィールドが特定の SQL 文の結果以上（以上: Greater than or Equal）である条件を設定することができます。
 
@@ -1424,7 +1424,7 @@ SELECT * FROM user WHERE id >= (select id from table where name = 'xx')
 
 :::
 
-### ltSql <Badge text="Since 3.4.3.2" type="error"/>
+### ltSql
 
 `ltSql` メソッドは、MyBatis-Plus においてクエリ条件を構築するための高度なメソッドの一つで、フィールドが特定の SQL 文の結果より小さい（LT）条件を設定することができます。
 
@@ -1476,7 +1476,7 @@ SELECT * FROM user WHERE id < (select id from table where name = 'xx')
 
 :::
 
-### leSql <Badge text="Since 3.4.3.2" type="error"/>
+### leSql
 
 `leSql` メソッドは、MyBatis-Plus においてクエリ条件を構築するための高度なメソッドの一つで、指定したフィールドが SQL 文の結果以下（LE）となる条件を設定することができます。
 
@@ -2492,7 +2492,7 @@ setSql("type={0,javaType=int,jdbcType=NUMERIC,typeHandler=xxx.xxx.MyTypeHandler}
 
 :::
 
-### setIncrBy <Badge text="Since 3.5.6" type="error"/>
+### setIncrBy
 
 `setIncrBy` メソッドは、MyBatis-Plus における更新操作の高度なメソッドの一つであり、特定のフィールドを指定してデータベース内の値を指定した数値だけ増加させることができます。このメソッドは、数値フィールドに対して増分操作が必要なシナリオに特に適しています。
 
@@ -2547,7 +2547,7 @@ UPDATE product SET num = num + 1
 
 :::
 
-### setDecrBy <Badge text="Since 3.5.6" type="error"/>
+### setDecrBy
 
 `setDecrBy` メソッドは、MyBatis-Plus における更新操作のための高度なメソッドの一つであり、指定したフィールドのデータベース上の値を指定した数値だけ減少させることを可能にします。このメソッドは、数値フィールドに対して減算操作を行う必要があるシナリオに特に適しています。
 
@@ -2724,11 +2724,10 @@ public List<User> getUsersByName(String name) {
 
 ### Wrapper を使用したカスタム SQL
 
-MyBatis-Plus は強力な Wrapper 条件構築器を提供しており、開発者がより複雑なデータベースクエリのニーズを満たすために、カスタム SQL 文を定義することができます。この機能を使用するには、`mybatis-plus` のバージョンが `3.0.7` 以上であることを確認してください。
+カスタム SQL では `${ew.customSqlSegment}` を使って Wrapper で構築した条件を参照できます。
 
 #### 注意事項
 
-- **バージョン要件**：カスタム SQL 機能をサポートするために、プロジェクトで使用している `mybatis-plus` のバージョンが少なくとも `3.0.7` であることを確認してください。
 - **パラメータ名**：カスタム SQL を使用する際、Wrapper オブジェクトをパラメータとして渡すときは、パラメータ名を `ew` とするか、アノテーション `@Param(Constants.WRAPPER)` を使用してパラメータが Wrapper オブジェクトであることを明示的に指定する必要があります。
 - **`${ew.customSqlSegment}` の使用**：SQL 文内で `${ew.customSqlSegment}` を使用して、Wrapper オブジェクトが生成した SQL フラグメントを参照します。
 - **エンティティベースの where 文はサポートされていません**：カスタム SQL を使用する際、Wrapper オブジェクトはエンティティクラスに基づいて自動的に where 句を生成しません。完全な SQL 文を手動で記述する必要があります。

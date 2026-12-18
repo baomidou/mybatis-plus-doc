@@ -896,12 +896,6 @@ SELECT * FROM user WHERE age > 25 LIMIT 10 OFFSET 0
 
 ```java
 // 查询总记录数
-int count();
-// 根据 Wrapper 条件，查询总记录数
-int count(Wrapper<T> queryWrapper);
-
-//自3.4.3.2开始,返回值修改为long
-// 查询总记录数
 long count();
 // 根据 Wrapper 条件，查询总记录数
 long count(Wrapper<T> queryWrapper);
@@ -920,7 +914,7 @@ long count(Wrapper<T> queryWrapper);
 
 ```java
 // ユーザーテーブルの総レコード数を取得
-int totalUsers = userService.count(); // count メソッドを呼び出し
+long totalUsers = userService.count(); // count メソッドを呼び出し
 System.out.println("Total users: " + totalUsers);
 ```
 
@@ -936,7 +930,7 @@ SELECT COUNT(*) FROM user
 // QueryWrapper オブジェクトを作成し、age > 25 という条件を設定して、条件に一致するユーザーの総数を取得
 QueryWrapper<User> queryWrapper = new QueryWrapper<>();
 queryWrapper.gt("age", 25);
-int totalUsers = userService.count(queryWrapper); // count メソッドを呼び出し
+long totalUsers = userService.count(queryWrapper); // count メソッドを呼び出し
 System.out.println("Total users (age > 25): " + totalUsers);
 ```
 
@@ -1419,18 +1413,6 @@ int insertBatchSomeColumn(List<T> entityList);
 **ソースコード**：[insertBatchSomeColumn](https://github.com/baomidou/mybatis-plus/blob/3.0/mybatis-plus-extension/src/main/java/com/baomidou/mybatis-plus/extension/injector/methods/InsertBatchSomeColumn.java) <br/>
 **機能**：このメソッドは、エンティティオブジェクトのバッチ挿入に使用されますが、エンティティオブジェクト内で指定された特定のフィールドのみを挿入します。これは、データをバッチ挿入する必要があるが、すべてのフィールドを挿入したくない場合に非常に有用です。<br/>
 **使用シナリオ**：データをバッチ挿入する必要があり、エンティティオブジェクト内の一部のフィールドのみを挿入して、挿入効率を向上させたり、機密データを保護したりしたい場合に使用します。
-</p>
-
-#### logicDeleteByIdWithFill
-
-```java
-int logicDeleteByIdWithFill(T entity);
-```
-
-<p>
-**ソースコード**：[logicDeleteByIdWithFill](https://github.com/baomidou/mybatis-plus/blob/3.0/mybatis-plus-extension/src/main/java/com/baomidou/mybatis-plus/extension/injector/methods/LogicDeleteByIdWithFill.java) <br/>
-**機能**：このメソッドは、レコードの論理削除とエンティティオブジェクト内の特定のフィールドの埋め込みに使用されます。論理削除とは、データベースから実際にレコードを削除するのではなく、特定のフィールド（`deleted` フィールドなど）を更新して、レコードが削除済みであることをマークすることを意味します。<br/>
-**使用シナリオ**：論理削除機能を実装する必要があり、削除操作時にエンティティオブジェクト内の特定のフィールド（削除日時、削除者など）を自動的に埋め込みたい場合に使用します。
 </p>
 
 ### 使用上のヒント

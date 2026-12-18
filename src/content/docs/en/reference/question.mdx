@@ -80,7 +80,7 @@ Problem Description: This refers to custom SQL defined in XML files that cannot 
 - Spring MVC Configuration (Refer to [mybatisplus-spring-mvc](https://gitee.com/baomidou/mybatisplus-spring-mvc/blob/dev/src/main/resources/spring/spring-mybatis.xml))
 
 ```xml
-<bean id="sqlSessionFactory" class="com.baomidou.mybatisplus.extension.spring.MybatisSqlSessionFactoryBean">
+<bean id="sqlSessionFactory" class="com.baomidou.mybatisplus.spring.MybatisSqlSessionFactoryBean">
     <property name="dataSource" ref="dataSource" />
     <property name="typeAliasesPackage" value="xxx.entity" />
     <property name="mapperLocations" value="classpath*:/mybatis/*/*.xml"/>
@@ -88,7 +88,7 @@ Problem Description: This refers to custom SQL defined in XML files that cannot 
 </bean>
 ```
 
-- Spring Boot Configuration (Refer to [mybatisplus-spring-boot](https://gitee.com/baomidou/mybatisplus-spring-boot/blob/2.x/src/main/resources/application.yml))
+- Spring Boot configuration
 
 ```yaml
 mybatis-plus:
@@ -154,7 +154,7 @@ Note! For Maven multi-module projects, the scan path must start with `classpath*
   java.lang.NoSuchMethodError: org.apache.ibatis.session.Configuration.getDefaultScriptingLanguageInstance() Lorg/apache/ibatis/scripting/LanguageDriver
   ```
 
-  Version introduction issue: This method is not available in version 3.4.1, but was introduced in version 3.4.2!
+  Check for conflicting MyBatis dependencies and ensure the runtime version is compatible with MyBatis-Plus.
 
 ## About Long Type Primary Key Auto-fill Not Taking Effect
 
@@ -208,32 +208,11 @@ JavaScript cannot handle Java's Long data type, which results in precision loss.
 
 ## Inserting or Updating Fields with Empty Strings or `null`
 
-FieldStrategy has three policies:
+Use `@TableField(updateStrategy = FieldStrategy.ALWAYS)` to include a field in updates even when its value is `null`. The global equivalent is `mybatis-plus.global-config.db-config.update-strategy`, which affects all fields using the default strategy.
 
-- IGNORED: Ignore checks
-- NOT_NULL: Non-NULL, the default policy
-- NOT_EMPTY: Non-empty
-
-When you need to update fields to empty strings or `null`, you need to adjust the `FieldStrategy` policy:
-
-- Method 1: Adjust the global validation strategy
-
-  Inject the GlobalConfiguration and set the fieldStrategy property
-
-- Method 2: Adjust field validation annotations
-
-  Based on your specific needs, adjust the validation annotation on fields that require updating. For example, to validate non-empty:
+To set a field to `null` for just one update, use `UpdateWrapper.set`.
 
   ```java
-  @TableField(strategy=FieldStrategy.NOT_EMPTY)
-  ```
-
-- Method 3: Use `UpdateWrapper` (3.x)
-
-  Use the following methods for update or insert operations:
-
-  ```java
-  //updateAllColumnById(entity) // update all columns: removed in 3.0
   mapper.update(
      new User().setName("mp").setAge(3),
      Wrappers.<User>lambdaUpdate()
@@ -275,20 +254,7 @@ After an insert operation, the primary key is automatically set to the entity's 
 
 ## How to Query Specific Fields in MP
 
-Use EntityWrapper.sqlSelect to configure the fields you want to query
-
 ```java
-//2.x
-EntityWrapper<H2User> ew = new EntityWrapper<>();
-ew.setSqlSelect("test_id as id, name, age");//Query only 3 fields
-List<H2User> list = userService.selectList(ew);
-for(H2User u:list){
-    Assert.assertNotNull(u.getId());
-    Assert.assertNotNull(u.getName());
-    Assert.assertNull(u.getPrice()); // This field was not queried
-}
-
-//3.x
 mapper.selectList(
     Wrappers.<User>lambdaQuery()
     .select(User::getId, User::getName)
@@ -306,7 +272,7 @@ We recommend placing the cache at the service layer. You can customize your own 
 
 ## Mapper Layer Second-Level Cache Refresh Issue
 
-If you configure a third-party second-level cache following the MyBatis approach and use version 2.0.9 or higher, you may find that the built-in methods cannot update the cache content. To resolve this issue, choose one of the following solutions:
+If you configure a third-party second-level cache following the MyBatis approach you may find that the built-in methods cannot update the cache content. To resolve this issue, choose one of the following solutions:
 
 1. Add a cache annotation to the MyBatis mapper layer in your code, specifying the `implementation` or `eviction` value as the cache interface implementation class:
 ```java
@@ -407,9 +373,7 @@ Placing generic batch insert operations in the Service layer offers the followin
 
 If you prefer the single-SQL insertion approach, you can manually inject the optional method [insertbatchsomecolumn](https://baomidou.com/pages/49cc81/#insertbatchsomecolumn), or check the methods available in the [SQL Injector](https://baomidou.com/pages/42ea4a/).
 
-## Database Keyword Handling Methods in 3.x Version
-
-In MyBatis-Plus 3.x, automatic keyword recognition and processing functionality is no longer provided. Here are the methods for handling database keywords:
+## Handling database keywords
 
 1. Different databases handle keywords differently, making maintenance difficult. During database design, we recommend avoiding the use of keywords as field names or table names.
 
@@ -423,45 +387,15 @@ In summary, to avoid issues, we recommend avoiding the use of keywords in your d
 
 ## MybatisPlusException: Your property named "xxx" cannot find the corresponding database column name!
 
-Issue occurring in MyBatis Plus 3.1.1 and later versions:
-
 **Symptom**: The unit tests pass without issues, but this exception occurs when you start the server for debugging.
 
-**Cause**: In version 3.1.1 and later, field caching was optimized by using `.class` as the key instead of the original class name (className). However, when using dev-tools, `.class` might be loaded by different class loaders, which can cause properties to not be found.
+**Cause**: DevTools may load the same class through different class loaders, preventing the field cache from finding properties.
 
 **Solution**: Remove the dev-tools plugin. This prevents `.class` from being loaded by different class loaders, resolving the exception.
 
-## Error attempting to get column "create_time" from result set. Cause: java.sql.SQLFeatureNotSupportedException
+## Date Type Mapping Throws SQLFeatureNotSupportedException
 
-Issue affecting MyBatis-Plus 3.1.1 and later versions:
-
-**Symptom**: When integrating with Druid data source, after upgrading to version 3.1.1 or later, you encounter the error: `java.sql.SQLFeatureNotSupportedException`. This issue does not occur in versions prior to 3.1.0.
-
-**Cause**: MyBatis-Plus versions 3.1.1 and later use a newer JDBC implementation that includes upgraded handling for new date types (such as `LocalDateTime`). However, Druid versions prior to 1.1.21 do not support this feature, causing this exception. For more details, refer to the [related issue](https://github.com/baomidou/mybatis-plus/issues/1245).
-
-**Solutions**:
-1. Upgrade the Druid data source to version 1.1.21 or later to resolve this issue.
-2. If you cannot upgrade the Druid data source, you can keep using MyBatis-Plus version 3.1.0 or earlier.
-3. If you want to continue using the latest MyBatis-Plus version, consider switching to another data source that is compatible with the new JDBC features to avoid this exception.
-
-## New Date Types Fail to Map After Upgrading to MyBatis Plus 3.1.1 or Later
-
-If you upgrade MyBatis Plus from version 3.1.0 or earlier to a higher version and encounter mapping errors with new date types (such as LocalDateTime), this may be due to the following reasons:
-
-MP_3.1.0 and earlier versions depend on MyBatis 3.5.0. MP_3.1.1 upgrades the MyBatis dependency to 3.5.1, and in MyBatis 3.5.1, the new date types require JDBC driver support for the JDBC 4.2 API.
-
-If your JDBC driver version does not support the JDBC 4.2 API, you will encounter mapping errors with the new date types.
-
-Referencing the content from the [MyBatis official blog](blog.mybatis.org):
-```text
-There is one backward incompatible changes since 3.5.0.
-    Because of the fix for #1478 , LocalDateTypeHandler, LocalTimeTypeHandler and LocalDateTimeTypeHandler now require a JDBC driver that supports JDBC 4.2 API.
-    [EDIT] These type handlers no longer work with Druid. Please see #1516 .
-```
-
-Solutions:
-- Upgrade your JDBC driver to a version that supports the JDBC 4.2 API.
-- If you cannot upgrade the JDBC driver, consider rolling back your MyBatis Plus version to 3.1.0 or earlier.
+Date types such as `LocalDateTime` require a JDBC 4.2-compatible driver. Upgrade the driver and, when using Druid, upgrade it to 1.1.21 or later or use a compatible data source. See the [related issue](https://github.com/baomidou/mybatis-plus/issues/1245).
 
 ## Failed to bind properties under "mybatis-plus.configuration.incomplete-result-maps[0].assistant.configuration.mapped-statements[0].parameter-map.parameter-mappings[0]" to org.apache.ibatis.mapping.ParameterMapping
 
@@ -474,15 +408,6 @@ If you encounter this issue when upgrading your Spring Boot version from 2.2.0 t
 **Solution**:
 1. Downgrade Spring Boot to version 2.1.x, or upgrade to version 2.2.1 or later. We recommend upgrading directly to Spring Boot 2.2.2 for better stability and fixes.
 
-## ClassNotFoundException During Separate Packaging and Deployment
-
-Symptom: The application runs without issues in your development environment, but after packaging and deploying to the server, a ClassNotFoundException occurs when executing Lambda expressions.
-
-For MyBatis-Plus versions below 3.3.2, if you encounter ClassNotFoundException issues during separate packaging and deployment, it might be caused by incorrect class loader behavior during deserialization operations.
-
-Solutions:
-1. Remove the `spring-boot-maven-plugin` from your packaging process, or
-2. Upgrade to MyBatis-Plus version 3.3.2. You can refer to the [separate packaging example](https://gitee.com/baomidou/mybatis-plus-samples/tree/master/mybatis-plus-sample-assembly) for implementation guidance.
 
 ## Enable MyBatis Internal Logging
 
@@ -631,7 +556,7 @@ In summary, while using composite primary keys can eliminate the need for an ID 
 
   Example: `java -Djava.security.egd=file:/dev/urandom -jar xxxx.jar`
 
-## 3.5.7+ Version Db.saveBatch Return Value Always False
+## Db.saveBatch Return Value Always False
 
 - **Cause**: Driver configuration incompatibility
 > **Solution**: Remove the `rewriteBatchedStatements=true` configuration from the driver connection
@@ -664,12 +589,12 @@ When overriding interface methods, distinguish between default methods and abstr
 **Default methods**: Either override the actual method being called directly, or rewrite the original default method as a real interface method, then override the execution statement using XML or annotations.
 
 ```java
-// Method 1: Override the selectPage method in BaseMapper using annotations (may be an interface method in older versions, using new version default as example here)
+// Method 1: Override the selectPage method in BaseMapper using annotations
 @Override
 @Select("select * from h2user")
 <P extends IPage<H2User>> P selectPage(P page, @Param(Constants.WRAPPER) Wrapper<H2User> queryWrapper);
 
-// Method 2: Override the selectPage method in BaseMapper using XML (may be an interface method in older versions, using new version default as example here)
+// Method 2: Override the selectPage method in BaseMapper using XML
 @Override
 <P extends IPage<H2User>> P selectPage(P page, @Param(Constants.WRAPPER) Wrapper<H2User> queryWrapper);
 // You need to rewrite the selectPage query statement in XML yourself
@@ -715,9 +640,7 @@ compileKotlin {
 
   Reference link: https://github.com/JSQLParser/JSqlParser/issues/1988
 
-  Starting from version 3.5.3.2, MyBatis-Plus handles line breaks for SQL statements injected by the framework itself. However, you need to handle line breaks in SQL statements you write within your project.
-
-- **Note**: Versions 3.5.10 and 3.5.10.1 handle line breaks in project SQL, but they cannot support single-line comments (`--` or `#`) within these statements. Starting from version 3.5.11, this handling will be removed. If you need to process statements with consecutive line breaks, use one of the following methods.
+Use either of the following methods to handle consecutive line breaks in custom SQL.
 
 **Method 1:**
 ```java

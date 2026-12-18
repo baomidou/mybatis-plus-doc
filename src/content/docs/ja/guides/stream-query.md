@@ -4,7 +4,7 @@ sidebar:
   order: 5
 ---
 
-MyBatis-Plus はバージョン `3.5.4` からストリーミングクエリをサポートしています。これは MyBatis のネイティブ機能であり、`ResultHandler` インターフェースを使用して結果セットのストリーミングクエリを実現します。このクエリ方式は、データのバッチ処理や大量データを扱うビジネスシナリオに適しています。
+MyBatis-Plus は MyBatis の `ResultHandler` を使用して検索結果を 1 行ずつ処理します。バッチ処理や大量のデータを扱うクエリに適しています。
 
 `BaseMapper` には、`selectList`、`selectByMap`、`selectBatchIds`、`selectMaps`、`selectObjs` といった複数のオーバーロードメソッドが追加されており、これらのメソッドはストリーミングクエリと組み合わせて使用できます。
 

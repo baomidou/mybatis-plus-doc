@@ -1322,7 +1322,7 @@ SELECT * FROM user WHERE id NOT IN (select id from other_table where id < 3)
 
 :::
 
-### eqSql <Badge text="Since 3.5.6" type="error"/>
+### eqSql
 
 `eqSql` 方法是 MyBatis-Plus 中用于构建查询条件的高级方法之一，允许你设置一个字段等于（EQ）某个 SQL 语句的结果。这个方法特别适用于需要将字段值与子查询结果进行比较的场景。
 
@@ -1374,7 +1374,7 @@ SELECT * FROM user WHERE id = (select MAX(id) from table)
 
 :::
 
-### gtSql <Badge text="Since 3.4.3.2" type="error"/>
+### gtSql
 
 `gtSql` 方法是 MyBatis-Plus 中用于构建查询条件的高级方法之一，允许你设置一个字段大于（GT）某个 SQL 语句的结果。
 
@@ -1426,7 +1426,7 @@ SELECT * FROM user WHERE id > (select id from table where name = 'xx')
 
 :::
 
-### geSql <Badge text="Since 3.4.3.2" type="error"/>
+### geSql
 
 `geSql` 方法是 MyBatis-Plus 中用于构建查询条件的高级方法之一，允许你设置一个字段大于等于（GE）某个 SQL 语句的结果。
 
@@ -1478,7 +1478,7 @@ SELECT * FROM user WHERE id >= (select id from table where name = 'xx')
 
 :::
 
-### ltSql <Badge text="Since 3.4.3.2" type="error"/>
+### ltSql
 
 `ltSql` 方法是 MyBatis-Plus 中用于构建查询条件的高级方法之一，允许你设置一个字段小于（LT）某个 SQL 语句的结果。
 
@@ -1530,7 +1530,7 @@ SELECT * FROM user WHERE id < (select id from table where name = 'xx')
 
 :::
 
-### leSql <Badge text="Since 3.4.3.2" type="error"/>
+### leSql
 
 `leSql` 方法是 MyBatis-Plus 中用于构建查询条件的高级方法之一，允许你设置一个字段小于等于（LE）某个 SQL 语句的结果。
 
@@ -2546,7 +2546,7 @@ setSql("type={0,javaType=int,jdbcType=NUMERIC,typeHandler=xxx.xxx.MyTypeHandler}
 
 :::
 
-### setIncrBy <Badge text="Since 3.5.6" type="error"/>
+### setIncrBy
 
 `setIncrBy` 方法是 MyBatis-Plus 中用于更新操作的高级方法之一，它允许你指定一个字段，并使其在数据库中的值增加指定的数值。这个方法特别适用于需要对数值字段进行增量操作的场景。
 
@@ -2601,7 +2601,7 @@ UPDATE product SET num = num + 1
 
 :::
 
-### setDecrBy <Badge text="Since 3.5.6" type="error"/>
+### setDecrBy
 
 `setDecrBy` 方法是 MyBatis-Plus 中用于更新操作的高级方法之一，它允许你指定一个字段，并使其在数据库中的值减少指定的数值。这个方法特别适用于需要对数值字段进行减量操作的场景。
 
@@ -2780,11 +2780,10 @@ public List<User> getUsersByName(String name) {
 
 ### 使用 Wrapper 自定义 SQL
 
-MyBatis-Plus 提供了强大的 Wrapper 条件构造器，允许开发者自定义 SQL 语句，以满足更复杂的数据库查询需求。为了使用这一功能，请确保你的 `mybatis-plus` 版本不低于 `3.0.7`。
+自定义 SQL 可以通过 `${ew.customSqlSegment}` 引用 Wrapper 构建的条件。
 
 #### 注意事项
 
-- **版本要求**：确保你的项目中使用的 `mybatis-plus` 版本至少为 `3.0.7`，以支持自定义 SQL 功能。
 - **参数命名**：在自定义 SQL 时，传递 Wrapper 对象作为参数时，参数名必须为 `ew`，或者使用注解 `@Param(Constants.WRAPPER)` 明确指定参数为 Wrapper 对象。
 - **使用 `${ew.customSqlSegment}`**：在 SQL 语句中，使用 `${ew.customSqlSegment}` 来引用 Wrapper 对象生成的 SQL 片段。
 - **不支持基于 entity 的 where 语句**：自定义 SQL 时，Wrapper 对象不会基于实体类自动生成 where 子句，你需要手动编写完整的 SQL 语句。

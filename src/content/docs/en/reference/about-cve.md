@@ -44,10 +44,10 @@ MyBatis-Plus's underlying capability for generating related SQL also comes from 
 Generally, the above measures are sufficient to prevent SQL injection attacks. If you are still concerned, you can use the utility class provided by MyBatis-Plus: `SqlInjectionUtils.check(content)` to verify if a string contains SQL injection. If it does, a corresponding exception will be thrown.
 
 ```java
-// Enable automatic SQL injection check (Supported in version 3.5.3.2+)
+// Enable automatic SQL injection check
 Wrappers.query().checkSqlInjection().orderByDesc("Any field passed from the frontend. We recommend using a whitelist approach, as there might be cases not fully covered by the check.")
 
-// Manual verification method (Supported in version 3.4.3.2+)
+// Manual verification method
 SqlInjectionUtils.check("Any field passed from the frontend. We recommend using a whitelist approach, as there might be cases not fully covered by the check.")
 ```
 

@@ -70,7 +70,7 @@ public class YourEntity {
 - サポートされているデータ型は次の通りです：`int`, `Integer`, `long`, `Long`, `Date`, `Timestamp`, `LocalDateTime`。
 - 整数型の場合、`newVersion` は `oldVersion + 1` となります。
 - `newVersion` は自動的にエンティティオブジェクトに書き戻されます。
-- 組み込みの `updateById(entity)`、`update(entity, wrapper)`、`saveOrUpdate(entity)`、`insertOrUpdate(entity) (version >=3.5.7)` メソッドをサポートしています。
+- 組み込みの `updateById(entity)`、`update(entity, wrapper)`、`saveOrUpdate(entity)`、`insertOrUpdate(entity)` メソッドをサポートしています。
 - カスタムメソッドで更新を行う場合、組み込みパラメータの条件を満たす場合も楽観的ロックロジックが実行されます。例えば、カスタムの `myUpate(entity)` は `updateById(entity)` と同等であり、パラメータを抽出して楽観的ロックの処理を行いますが、更新の実装は自身で処理する必要があります。
 - `update(entity, wrapper)` メソッドでは、`wrapper` を再利用することはできません。
 

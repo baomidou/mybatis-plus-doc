@@ -6,7 +6,7 @@ sidebar:
 
 import LastedDependency from '@/components/LastedDependency.astro';
 
-MyBatis-Plus provides SQL analysis and printing functionality by integrating the `p6spy` component, which conveniently outputs SQL statements and their execution time. This feature is available for MyBatis-Plus version 3.1.0 and above.
+Integrate `p6spy` to log SQL statements and their execution times.
 
 ## Introduction to p6spy
 
@@ -123,7 +123,7 @@ For more configuration information about `p6spy-spring-boot-starter`, please ref
 - The `url` prefix should be `jdbc:p6spy` followed by the actual database connection address.
 - If the printed SQL shows as `null`, add `commit` to the `excludecategories`.
 - If batch operations don't print SQL, remove `batch` from `excludecategories`.
-- For duplicate printing issues with batch operations, use `MybatisPlusLogFactory` (added in version 3.2.1).
+- Use `MybatisPlusLogFactory` to avoid duplicate SQL logs for batch operations.
 - Please note that this plugin may introduce performance overhead and is not recommended for use in production environments.
 
 By following these steps, you can conveniently analyze and print SQL statements during development. Remember to adjust configurations according to your specific needs for optimal usage.

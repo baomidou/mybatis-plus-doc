@@ -3,7 +3,9 @@ title: コードジェネレーターの設定
 sidebar:
   order: 4
 ---
-import Badge from "@/components/Badge.astro";
+:::note
+このページでは旧版の設定を説明します。現行版は [コードジェネレータの設定](/ja/reference/new-code-generator-configuration/)を参照してください。
+:::
 
 MyBatis-Plus コードジェネレータは強力なツールであり、データベーステーブル構造に基づいて対応するエンティティクラス、Mapperインターフェース、XMLマッピングファイル、およびService層のコードを自動生成することができます。このツールは、MyBatisフレームワークに基づく開発プロセスを大幅に簡素化し、開発効率を向上させます。特に大量のデータベーステーブルを扱う必要がある場合に効果的です。
 
@@ -328,7 +330,7 @@ dataSourceConfig.setDbType(DbType.MYSQL) // データベースタイプを MySQL
 
 - **説明**: カスタム継承コントローラークラスの完全修飾名（パッケージ名付き）。
 
-### enableSqlFilter <Badge text="Since 3.3.1" type="error"/>
+### enableSqlFilter
 
 - **説明**: デフォルトで SQL のあいまいテーブル名マッチングを有効にします。無効にした場合、`likeTable` と `notLikeTable` は機能しなくなり、`include` と `exclude` はメモリフィルタリングを使用します。
 - **デフォルト値**: `true`
@@ -338,7 +340,7 @@ dataSourceConfig.setDbType(DbType.MYSQL) // データベースタイプを MySQL
 
 - **説明**: 含めるテーブル名を指定します。`enableSqlFilter` が `false` の場合、正規表現が使用できます。
 
-### likeTable <Badge text="Since 3.3.0" type="error"/>
+### likeTable
 
 - **説明**: テーブル名のあいまい一致。notLikeTable とどちらか一方を設定します。
 
@@ -346,7 +348,7 @@ dataSourceConfig.setDbType(DbType.MYSQL) // データベースタイプを MySQL
 
 - **説明**: 除外する必要があるテーブル名を指定します。`enableSqlFilter` が `false` の場合、正規表現が許可されます。
 
-### notLikeTable <Badge text="Since 3.3.0" type="error"/>
+### notLikeTable
 
 - **説明**：テーブル名のあいまい除外。likeTable とどちらか一方を設定します。
 
@@ -355,17 +357,10 @@ dataSourceConfig.setDbType(DbType.MYSQL) // データベースタイプを MySQL
 - **説明**: 【エンティティ】フィールド定数を生成するかどうか。
 - **デフォルト値**: `false`
 
-### ~~entityBuilderModel~~ <Badge text="@Deprecated" type="error"/>
-
-- **説明**: 【エンティティ】がビルダーモデルであるかどうか。
-- **デフォルト値**: `false`
-- **注意**: バージョン 3.3.2 以降、[chainModel](#chainmodel) に名称が変更されました。
-
-### chainModel <Badge text="Since 3.3.2" type="error"/>
+### chainModel
 
 - **説明**：【エンティティ】がチェーンモデルかどうか。
 - **デフォルト値**：`false`
-- **注意**：バージョン3.3.2以下ではデフォルトでチェーンモデルが生成されていましたが、3.3.2以降ではデフォルトでは生成されません。必要な場合は有効にしてください。
 
 ### entityLombokModel
 

@@ -76,6 +76,5 @@ Similarly, the logical not-deleted value defaults to 0, and the logical deleted 
 - **Method 1**: Use the `deleteById` method.
 - **Method 2**: Use the `update` method with `UpdateWrapper.set(column, value)`.
 - **Method 3**: Use the `update` method with `UpdateWrapper.setSql("column=value")`.
-- **Method 4**: Use Sql injector to inject `com.baomidou.mybatisplus.extension.injector.methods.LogicDeleteByIdWithFill` and use it (deprecated in version 3.5.0, recommend using deleteById instead).
 
 By following the above steps, you can easily implement logical delete functionality in MyBatis-Plus, improving the flexibility and security of your data management.

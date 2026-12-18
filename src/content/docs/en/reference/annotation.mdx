@@ -4,7 +4,6 @@ sidebar:
   order: 2
 ---
 import { LinkCard } from '@astrojs/starlight/components';
-import Badge from "@/components/Badge.astro";
 
 This article details the usage and properties of MyBatis-Plus annotations and provides source code links for deeper understanding. You can view the source code of the annotation classes via the link below.
 
@@ -90,8 +89,7 @@ Besides these two methods of directly specifying typeHandler, MyBatis also provi
 
 <p>
     **Type:** `String[]` <br/>
-    **Default:** `{}` <br/>
-    **Added in:** <Badge text="@since 3.3.1" vertical="middle"/>
+    **Default:** `{}`
 </p>
 
 Specifies the property names to exclude during mapping. These properties will not be included in the generated SQL statements.
@@ -134,8 +132,8 @@ Specifies the primary key generation strategy.
 - `IdType.AUTO`: Uses the database's auto-increment ID as the primary key.
 - `IdType.NONE`: No specific generation strategy. If there are IdType-related configurations in the global settings, it will follow those.
 - `IdType.INPUT`: You manually set the primary key value before inserting data.
-- `IdType.ASSIGN_ID`: Automatically assigns an `ID`, suitable for primary keys of type `Long`, `Integer`, or `String`. By default, this uses the snowflake algorithm implemented via `IdentifierGenerator`'s `nextId` method. <Badge text="@since 3.3.0"/>
-- `IdType.ASSIGN_UUID`: Automatically assigns a `UUID`, suitable for `String` type primary keys. The default implementation uses `IdentifierGenerator`'s `nextUUID` method. <Badge text="@since 3.3.0"/>
+- `IdType.ASSIGN_ID`: Automatically assigns an `ID`, suitable for primary keys of type `Long`, `Integer`, or `String`. By default, this uses the snowflake algorithm implemented via `IdentifierGenerator`'s `nextId` method.
+- `IdType.ASSIGN_UUID`: Automatically assigns a `UUID`, suitable for `String` type primary keys. The default implementation uses `IdentifierGenerator`'s `nextUUID` method.
 
 :::note
 Please note that deprecated ID types (such as `ID_WORKER`, `UUID`, `ID_WORKER_STR`) should be avoided. Use `ASSIGN_ID` or `ASSIGN_UUID` instead. These new strategies offer better flexibility and compatibility.
@@ -307,7 +305,6 @@ Defines how to handle field values when inserting new records. This property all
 - FieldStrategy.NOT_NULL: Insert the field only when its value is not NULL.
 - FieldStrategy.NOT_EMPTY: Insert the field only when its value is not empty (for string types) or not NULL (for other types).
 - FieldStrategy.NEVER: Never insert the field, even if the field value is not NULL.
-- FieldStrategy.IGNORED: Ignore the check, equivalent to "ALWAYS" <Badge text="@Deprecated" type="error"/>
 
 **Example Explanation**
 

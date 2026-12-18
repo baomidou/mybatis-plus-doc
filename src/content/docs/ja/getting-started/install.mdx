@@ -6,13 +6,13 @@ sidebar:
 
 import LastedDependency from '@/components/LastedDependency.astro';
 
-新しくリリースされた `MyBatis-Plus` 3.0 バージョンは JDK8 をベースとしており、`lambda` 形式の呼び出しを提供しています。そのため、MP3.0 のインストールと統合には以下が必要です：
+MyBatis-Plus の導入には以下の環境が必要です。
 
 - JDK 8+
 - Maven または Gradle
 
 :::caution[注意事項]
-バージョン `3.5.9+` から、プラグイン部分はオプション依存に変更されました。詳細は以下の `maven bom` セクションを参照し、ご自身のプロジェクトに応じて対応するプラグインサポートモジュールを選択してください。
+一部のプラグインには追加の依存関係が必要です。以下の Maven BOM の例を参考に、必要なモジュールを選択してください。
 :::
 
 ## リリース版
@@ -43,7 +43,7 @@ import LastedDependency from '@/components/LastedDependency.astro';
 
 `MyBatis-Plus` を導入した後は、バージョンの差異による問題を避けるため、`MyBatis` および `mybatis-spring-boot-starter`、`MyBatis-Spring` を再度導入しないでください。
 
-**3.5.4**以降、`mybatis-plus-boot-starter`、`mybatis-plus-spring-boot3-starter`、または`mybatis-plus-spring-boot4-starter`を使用していない場合は、プロジェクトの状況に応じて`mybatis-spring`を導入してください。
+Spring プロジェクトで MyBatis-Plus の Spring Boot Starter を使用しない場合は、必要に応じて `mybatis-spring` を追加してください。
 
 :::
 
@@ -51,13 +51,7 @@ import LastedDependency from '@/components/LastedDependency.astro';
 
 スナップショット SNAPSHOT バージョンを使用するにはリポジトリの追加が必要です。また、バージョン番号はスナップショットバージョンとなります [最新のスナップショットバージョン番号を確認する](https://central.sonatype.com/service/rest/repository/browse/maven-snapshots/com/baomidou/mybatis-plus/)。
 
-:::caution[注意事項]
-
-3.5.11-SNAPSHOTS以降、中央スナップショットリポジトリのURLは https://central.sonatype.com/repository/maven-snapshots/ に変更されました。バージョンの有効期間は90日間です。
-
-旧バージョンを使用する場合は、以下に変更してください: https://oss.sonatype.org/content/repositories/snapshots/
-
-:::
+スナップショットの有効期間は 90 日です。
 
 Maven：
 
@@ -104,7 +98,7 @@ repositories {
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-bom</artifactId>
-            <version>3.5.9+ バージョン</version>
+            <version>3.5.19</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -143,7 +137,7 @@ repositories {
 // 依存関係管理
 dependencyManagement {
     imports {
-        mavenBom "com.baomidou:mybatis-plus-bom:3.5.9+ バージョン"
+        mavenBom "com.baomidou:mybatis-plus-bom:3.5.19"
     }
 }
 

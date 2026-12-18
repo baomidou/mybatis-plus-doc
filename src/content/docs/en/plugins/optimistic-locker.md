@@ -70,7 +70,7 @@ public class YourEntity {
 - Supported data types include: `int`, `Integer`, `long`, `Long`, `Date`, `Timestamp`, `LocalDateTime`.
 - For integer types, `newVersion` is calculated as `oldVersion + 1`.
 - `newVersion` is automatically written back to the entity object.
-- Supported built-in methods: `updateById(entity)`, `update(entity, wrapper)`, `saveOrUpdate(entity)`, `insertOrUpdate(entity)` (version >= 3.5.7).
+- Supported built-in methods: `updateById(entity)`, `update(entity, wrapper)`, `saveOrUpdate(entity)`, `insertOrUpdate(entity)`.
 - Custom update methods will also execute optimistic lock logic if they meet the parameter conditions of built-in methods. For example, a custom `myUpdate(entity)` method is equivalent to `updateById(entity)` and will extract parameters for optimistic lock population, but the update implementation needs to be handled manually.
 - In the `update(entity, wrapper)` method, the `wrapper` cannot be reused.
 

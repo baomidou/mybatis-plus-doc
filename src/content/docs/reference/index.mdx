@@ -119,12 +119,6 @@ mybatis-plus:
 TypeHandler 用于自定义类型转换。
 :::
 
-### ~~typeEnumsPackage~~
-
-- **类型**：`String`
-- **默认值**：`null`
-
-从 3.5.2 版本开始，该配置无效，通用枚举功能无需配置即可使用。
 
 ### checkConfigLocation <Badge text="Spring Boot Only" type="error"/>
 
@@ -220,7 +214,7 @@ mybatis-plus:
 - **类型**：`Class<? extends TypeHandler>`
 - **默认值**：`org.apache.ibatis.type.EnumTypeHandler`
 
-默认枚举处理类，如果配置了该属性，枚举将统一使用指定处理器进行处理。
+指定普通枚举的默认处理器。`EnumTypeHandler` 存储枚举名称，`EnumOrdinalTypeHandler` 存储枚举序号。
 
 **配置示例**：
 
@@ -231,18 +225,7 @@ mybatis-plus:
 ```
 
 :::tip
-MyBatis-Plus 支持多种枚举处理方式，包括存储枚举名称、索引或自定义处理。从 3.5.2 开始，默认枚举处理器为 `CompositeEnumTypeHandler`，它会根据枚举是否为通用枚举来选择合适的处理方式。
-
-- org.apache.ibatis.type.EnumTypeHandler : 存储枚举的名称
-- org.apache.ibatis.type.EnumOrdinalTypeHandler : 存储枚举的索引
-- com.baomidou.mybatisplus.extension.handlers.MybatisEnumTypeHandler : 枚举类需要实现 IEnum 接口或字段标记@EnumValue 注解.(3.1.2 以下版本为 EnumTypeHandler)
-- ~~com.baomidou.mybatisplus.extension.handlers.EnumAnnotationTypeHandler: 枚举类字段需要标记@EnumValue 注解~~
-
-从 3.5.2 开始，默认枚举处理器为 `CompositeEnumTypeHandler`，会对定义为 MyBatis-Plus 通用枚举的枚举(实现`IEnum`了或加了`EnumValue`注解) 在内部使用`MybatisEnumTypeHandler`处理枚举。
-
-其他的枚举使用内部属性 `defaultEnumTypeHandler`(默认为`org.apache.ibatis.type.EnumTypeHandler`)进行处理。
-
-此配置仅改变 `CompositeEnumTypeHandler#defaultEnumTypeHandler`的值
+对于实现了 `IEnum` 接口或使用了 `@EnumValue` 注解的枚举，`CompositeEnumTypeHandler` 会委托 `MybatisEnumTypeHandler` 处理，不受此配置影响。
 :::
 
 ### aggressiveLazyLoading
@@ -456,7 +439,7 @@ public MetaObjectHandler metaObjectHandler() {
 }
 ```
 
-### identifierGenerator<Badge text="Since 3.3.0" type="error"/>
+### identifierGenerator
 
 - **类型**：`com.baomidou.mybatisplus.core.incrementer.IdentifierGenerator`
 - **默认值**：`com.baomidou.mybatisplus.core.incrementer.DefaultIdentifierGenerator`
@@ -508,8 +491,8 @@ mybatis-plus:
 - `IdType.AUTO`：使用数据库自增 ID 作为主键。【该策略保存前手动设置ID无效且会被自动生成的ID回写，正确用法是保存对象插入成功后拿到自动生成的ID，然后再去关联业务使用】
 - `IdType.NONE`：无特定生成策略，如果全局配置中有 IdType 相关的配置，则会跟随全局配置。
 - `IdType.INPUT`：在插入数据前，由用户自行设置主键值。
-- `IdType.ASSIGN_ID`：自动分配 `ID`，适用于 `Long`、`Integer`、`String` 类型的主键。默认使用雪花算法通过 `IdentifierGenerator` 的 `nextId` 实现。<Badge text="@since 3.3.0"/>
-- `IdType.ASSIGN_UUID`：自动分配 `UUID`，适用于 `String` 类型的主键。默认实现为 `IdentifierGenerator` 的 `nextUUID` 方法。<Badge text="@since 3.3.0"/>
+- `IdType.ASSIGN_ID`：自动分配 `ID`，适用于 `Long`、`Integer`、`String` 类型的主键。默认使用雪花算法通过 `IdentifierGenerator` 的 `nextId` 实现。
+- `IdType.ASSIGN_UUID`：自动分配 `UUID`，适用于 `String` 类型的主键。默认实现为 `IdentifierGenerator` 的 `nextUUID` 方法。
 
 **配置示例**：
 
@@ -568,7 +551,7 @@ mybatis-plus:
       column-format: %s_field
 ```
 
-### tableFormat<Badge text="Since 3.5.3.2" type="error"/>
+### tableFormat
 
 - 类型：`String`
 - 默认值：`null`
@@ -584,7 +567,7 @@ mybatis-plus:
       table-format: tbl_%s
 ```
 
-### propertyFormat<Badge text="Since 3.3.0" type="error"/>
+### propertyFormat
 
 - 类型：`String`
 - 默认值：`null`
@@ -715,7 +698,6 @@ mybatis-plus:
 - FieldStrategy.NOT_NULL：仅在字段值不为 NULL 时插入该字段。
 - FieldStrategy.NOT_EMPTY：仅在字段值不为空（对于字符串类型）或不为 NULL（对于其他类型）时插入该字段。
 - FieldStrategy.NEVER：从不插入该字段，即使字段值不为 NULL。
-- ~~FieldStrategy.IGNORED~~：已在 `3.5.11` 版本移除，请改用效果相同的 `FieldStrategy.ALWAYS`。
 
 **配置示例**：
 

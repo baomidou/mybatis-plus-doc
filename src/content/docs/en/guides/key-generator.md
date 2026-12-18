@@ -10,7 +10,7 @@ In MyBatis-Plus, the primary key generation strategy is an important concept tha
 
 The primary key generation strategy must use the `INPUT` type, which means the primary key value needs to be provided by the user when inserting data. MyBatis-Plus supports defining the `@KeySequence` annotation in a parent class, which can be inherited and used by child classes.
 
-Starting from version 3.3.0, MyBatis-Plus automatically recognizes the primary key type, so manual specification of the primary key type is no longer required.
+MyBatis-Plus detects the primary key type automatically.
 
 MyBatis-Plus has built-in support for primary key generation strategies for various databases, including:
 

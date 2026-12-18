@@ -77,6 +77,5 @@ public class User {
 - **方法1**: `deleteById` メソッドを使用します。
 - **方法2**: `update` メソッドを使用し、`UpdateWrapper.set(column, value)` を使用します。
 - **方法3**: `update` メソッドを使用し、`UpdateWrapper.setSql("column=value")` を使用します。
-- **方法4**: Sql インジェクターを使用して `com.baomidou.mybatisplus.extension.injector.methods.LogicDeleteByIdWithFill` を注入し、使用します（3.5.0 バージョンで非推奨、deleteById の使用を推奨）。
 
 以上の手順により、MyBatis-Plus で論理削除機能を簡単に実装し、データ管理の柔軟性と安全性を高めることができます。

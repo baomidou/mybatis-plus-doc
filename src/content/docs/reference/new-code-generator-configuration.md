@@ -158,9 +158,7 @@ PackageConfig packageConfig = new PackageConfig.Builder()
     .build();
 ```
 
-## 模板配置 (TemplateConfig)
-
-注意：自 MyBatis-Plus 3.5.6 版本开始，模板配置已迁移至 `StrategyConfig` 中。以下是迁移后的配置方式。
+## 模板配置
 
 ### 方法说明
 
@@ -177,24 +175,10 @@ PackageConfig packageConfig = new PackageConfig.Builder()
 ### 示例配置
 
 ```java
-// 3.5.6 之前的配置示例
-TemplateConfig templateConfig = new TemplateConfig.Builder()
-    .disable(TemplateType.ENTITY)
-    .entity("/templates/entity.java")
-    .service("/templates/service.java")
-    .serviceImpl("/templates/serviceImpl.java")
-    .mapper("/templates/mapper.java")
-    .mapperXml("/templates/mapper.xml")
-    .controller("/templates/controller.java")
-    .build();
-
-// 3.5.6 之后的配置示例
 StrategyConfig strategyConfig = new StrategyConfig.Builder()
     .entityBuilder()
     .javaTemplate("/templates/entity.java") // 设置实体类模板
-    .disable() // 禁用实体类生成
     .serviceBuilder()
-    .disableService() // 禁用 Service 层生成
     .serviceTemplate("/templates/service.java") // 设置 Service 模板
     .serviceImplTemplate("/templates/serviceImpl.java") // 设置 ServiceImpl 模板
     .build();
@@ -282,7 +266,7 @@ StrategyConfig strategyConfig = new StrategyConfig.Builder()
 | enableFileOverride                          | 覆盖已生成文件                    | 默认值: `false`                                              |
 | enableColumnConstant                        | 开启生成字段常量                  | 默认值: `false`                                              |
 | enableChainModel                            | 开启链式模型                      | 默认值: `false`                                              |
-| enableLombok                                | 开启 Lombok 模型                  | 默认值: `false`  默认只有Getter,Setter,自3.5.10后增加ToString |
+| enableLombok                                | 开启 Lombok 模型                  | 默认关闭。启用后默认添加 `@Getter`、`@Setter` 和 `@ToString`。 |
 | enableRemoveIsPrefix                        | 开启 Boolean 类型字段移除 is 前缀 | 默认值: `false`                                              |
 | enableTableFieldAnnotation                  | 开启生成实体时生成字段注解        | 默认值: `false`                                              |
 | enableActiveRecord                          | 开启 ActiveRecord 模型            | 默认值: `false`                                              |
@@ -299,12 +283,12 @@ StrategyConfig strategyConfig = new StrategyConfig.Builder()
 | idType(IdType)                              | 全局主键类型                      |                                                              |
 | convertFileName(ConverterFileName)          | 转换文件名称                      |                                                              |
 | formatFileName(String)                      | 格式化文件名称                    |                                                              |
-| toString(boolean)                           | 是否生成ToString方法              | 默认为true, 自3.5.10开始                                     |
-| fieldUseJavaDoc                             | 启用字段文档注释                  | 默认为true, 自3.5.10开始                                     |
-| classAnnotations(ClassAnnotationAttributes) | 添加实体类注解                    | 自3.5.10开始                                                 |
-| tableAnnotationHandler                      | 表注解处理器                      | 自3.5.10开始                                                 |
-| tableFieldAnnotationHandler                 | 字段注解处理器                    | 自3.5.10开始                                                 |
-| enableLombok(ClassAnnotationAttributes...)  | 开启 Lombok 模型并设置Lombok注解  | 自3.5.10开始.   使用@Data示例: enableLombok(new ClassAnnotationAttributes("@Data","lombok.Data")) |
+| toString(boolean)                           | 是否生成ToString方法              | 默认为true                                     |
+| fieldUseJavaDoc                             | 启用字段文档注释                  | 默认为true                                     |
+| classAnnotations(ClassAnnotationAttributes) | 添加实体类注解                    | |
+| tableAnnotationHandler                      | 表注解处理器                      | |
+| tableFieldAnnotationHandler                 | 字段注解处理器                    | |
+| enableLombok(ClassAnnotationAttributes...)  | 开启 Lombok 模型并设置Lombok注解  | 使用@Data示例: enableLombok(new ClassAnnotationAttributes("@Data","lombok.Data")) |
 
 #### 示例配置
 
@@ -408,7 +392,7 @@ Mapper 策略配置用于定制 Mapper 接口和对应的 XML 映射文件的生
 | convertXmlFileName(ConverterFileName)    | 转换 XML 文件名称         |                                    |
 | formatMapperFileName(String)             | 格式化 Mapper 文件名称    |                                    |
 | formatXmlFileName(String)                | 格式化 XML 实现类文件名称 |                                    |
-| generateMapperMethodHandler | 自定义生成Mapper方法实现 | 自3.5.10开始                     |
+| generateMapperMethodHandler | 自定义生成Mapper方法实现 | |
 
 #### 示例配置
 
@@ -450,7 +434,7 @@ FastAutoGenerator.create(url, username, password)
                 injectConfig.customFile(new CustomFile.Builder()
                     .fileName("entityDTO.java") //文件名称
                     .templatePath("templates/entityDTO.java.ftl") //指定生成模板路径
-                    .packageName("dto") //包名,自3.5.10开始,可通过在package里面获取自定义包全路径,低版本下无法获取,示例:package.entityDTO
+                    .packageName("dto") // 在模板中通过 package.entityDTO 获取完整包名
                     .build());
       })
     .templateEngine(new FreemarkerTemplateEngine())

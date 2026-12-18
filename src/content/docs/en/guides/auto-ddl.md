@@ -4,7 +4,7 @@ sidebar:
   order: 10
 ---
 
-Starting from MyBatis-Plus version `3.5.3+`, a powerful feature has been introduced: automatic maintenance of database DDL (Data Definition Language) table structures. This feature achieves database schema initialization and upgrades by executing SQL scripts. Compared to traditional tools like `flyway`, it not only supports sharding databases but also allows control over the code execution process of SQL scripts.
+MyBatis-Plus runs DDL scripts to initialize and upgrade database schemas. It supports sharded databases and tables and lets you control script execution in code.
 
 ## Feature Overview
 
@@ -31,7 +31,7 @@ public class MysqlDdl implements IDdl {
     public List<String> getSqlFiles() {
         return Arrays.asList(
                 "db/tag-schema.sql",
-                // Starting from version `3.5.3.2`, stored procedure execution is supported. Append `#$$` to the filename, where `$$` is a custom full SQL delimiter.
+                // For stored procedures, append `#$$` to the file name to use `$$` as the SQL delimiter.
                 // Stored procedure scripts end with `END`, and the delimiter `END;$$` is appended to signify the script's end.
                 "db/procedure.sql#$$",
                 "D:\\db\\tag-data.sql"
@@ -62,7 +62,6 @@ If you need custom control, please manually inject a `DdlApplicationRunner` inst
     @Bean
     public DdlApplicationRunner ddlApplicationRunner(List<IDdl> ddlList) {
           DdlApplicationRunner ddlApplicationRunner = new DdlApplicationRunner(ddlList);
-        // The following properties are available starting from 3.5.11 ...
         // Set whether to auto-commit. Default: true
         ddlApplicationRunner.setAutoCommit(false);
         // Set the error handling strategy for scripts. Default: Ignore errors, print exception (If set to throw exception, it will terminate processing of the next SQL file)

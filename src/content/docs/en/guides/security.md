@@ -4,7 +4,7 @@ sidebar:
   order: 16
 ---
 
-MyBatis-Plus provides data security protection features designed to prevent sensitive information leaks caused by developer turnover. Starting from version 3.3.2, MyBatis-Plus supports enhanced database security through encrypted configuration and data security measures.
+MyBatis-Plus supports encrypted database connection settings so you can keep plaintext passwords out of configuration files.
 
 ## Configuration Security
 
@@ -36,7 +36,7 @@ String encryptedData = AES.encrypt(data, randomKey);
 
 Pass the key via command-line arguments when starting the application.
 
-Starting from version 3.5.10, system properties and environment variables are supported for passing the key.
+You can also supply the key through a system property or an environment variable.
 
 ```txt
 // Example Jar startup parameter (set as Program arguments in IDEA, or as startup environment variables on the server)

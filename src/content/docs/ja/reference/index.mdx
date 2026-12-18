@@ -157,12 +157,6 @@ mybatis-plus:
 TypeHandlerはカスタム型変換に使用されます。
 :::
 
-### ~~typeEnumsPackage~~
-
-- **タイプ**：`String`
-- **デフォルト値**：`null`
-
-バージョン 3.5.2 以降、この設定は無効となり、汎用列挙型機能は設定なしで使用できるようになりました。
 
 ### checkConfigLocation <Badge text="Spring Boot Only" type="error"/>
 
@@ -258,7 +252,7 @@ MyBatis-Plus では、このプロパティは最終的な SQL の select 句の
 - **タイプ**：`Class<? extends TypeHandler>`
 - **デフォルト値**：`org.apache.ibatis.type.EnumTypeHandler`
 
-デフォルトの列挙型処理クラスです。このプロパティを設定すると、列挙型はすべて指定されたプロセッサで処理されます。
+通常の列挙型に使用する既定のハンドラを指定します。`EnumTypeHandler` は名前を、`EnumOrdinalTypeHandler` は序数を保存します。
 
 **設定例**：
 
@@ -269,18 +263,7 @@ mybatis-plus:
 ```
 
 :::tip
-MyBatis-Plus は、列挙型名、インデックス、またはカスタム処理を含む、さまざまな列挙型処理方法をサポートしています。バージョン 3.5.2 から、デフォルトの列挙型プロセッサは `CompositeEnumTypeHandler` となり、列挙型が汎用列挙型かどうかに基づいて適切な処理方法を選択します。
-
-- org.apache.ibatis.type.EnumTypeHandler : 列挙型の名前を保存します
-- org.apache.ibatis.type.EnumOrdinalTypeHandler : 列挙型のインデックスを保存します
-- com.baomidou.mybatisplus.extension.handlers.MybatisEnumTypeHandler : 列挙型クラスは IEnum インターフェースを実装するか、フィールドに @EnumValue アノテーションを付ける必要があります（バージョン 3.1.2 以下では EnumTypeHandler）
-- ~~com.baomidou.mybatisplus.extension.handlers.EnumAnnotationTypeHandler: 列挙型クラスのフィールドに @EnumValue アノテーションを付ける必要があります~~
-
-バージョン 3.5.2 から、デフォルトの列挙型プロセッサは `CompositeEnumTypeHandler` となり、MyBatis-Plus の汎用列挙型として定義された列挙型（`IEnum` を実装しているか `EnumValue` アノテーションが付いている）に対して、内部で `MybatisEnumTypeHandler` を使用して処理します。
-
-その他の列挙型は、内部プロパティ `defaultEnumTypeHandler`（デフォルトは `org.apache.ibatis.type.EnumTypeHandler`）を使用して処理されます。
-
-この設定は `CompositeEnumTypeHandler#defaultEnumTypeHandler` の値のみを変更します
+`IEnum` を実装しているか `@EnumValue` を使用する列挙型の場合、`CompositeEnumTypeHandler` はこの設定にかかわらず `MybatisEnumTypeHandler` に処理を委譲します。
 :::
 
 ### aggressiveLazyLoading
@@ -494,7 +477,7 @@ public MetaObjectHandler metaObjectHandler() {
 }
 ```
 
-### identifierGenerator<Badge text="Since 3.3.0" type="error"/>
+### identifierGenerator
 
 - **タイプ**：`com.baomidou.mybatisplus.core.incrementer.IdentifierGenerator`
 - **デフォルト値**：`com.baomidou.mybatisplus.core.incrementer.DefaultIdentifierGenerator`
@@ -545,8 +528,8 @@ mybatis-plus:
 - `IdType.AUTO`：データベースの自動増分IDを主キーとして使用します。
 - `IdType.NONE`：特定の生成戦略はありません。グローバル設定にIdType関連の設定がある場合は、グローバル設定に従います。
 - `IdType.INPUT`：データ挿入前に、ユーザー自身が主キー値を設定します。
-- `IdType.ASSIGN_ID`：`ID`を自動的に割り当てます。`Long`、`Integer`、`String` タイプの主キーに適用されます。デフォルトでは、雪花アルゴリズムを `IdentifierGenerator` の `nextId` で実装しています。<Badge text="@since 3.3.0"/>
-- `IdType.ASSIGN_UUID`：`UUID`を自動的に割り当てます。`String` タイプの主キーに適用されます。デフォルトの実装は `IdentifierGenerator` の `nextUUID` メソッドです。<Badge text="@since 3.3.0"/>
+- `IdType.ASSIGN_ID`：`ID`を自動的に割り当てます。`Long`、`Integer`、`String` タイプの主キーに適用されます。デフォルトでは、雪花アルゴリズムを `IdentifierGenerator` の `nextId` で実装しています。
+- `IdType.ASSIGN_UUID`：`UUID`を自動的に割り当てます。`String` タイプの主キーに適用されます。デフォルトの実装は `IdentifierGenerator` の `nextUUID` メソッドです。
 
 **設定例**：
 
@@ -605,7 +588,7 @@ mybatis-plus:
       column-format: %s_field
 ```
 
-### tableFormat<Badge text="Since 3.5.3.2" type="error"/>
+### tableFormat
 
 - タイプ：`String`
 - デフォルト値：`null`
@@ -621,7 +604,7 @@ mybatis-plus:
       table-format: tbl_%s
 ```
 
-### propertyFormat<Badge text="Since 3.3.0" type="error"/>
+### propertyFormat
 
 - タイプ：`String`
 - デフォルト値：`null`
@@ -752,7 +735,6 @@ Insert 時のフィールド検証戦略を制御します。
 - FieldStrategy.NOT_NULL：フィールド値が NULL でない場合にのみ、そのフィールドを挿入します。
 - FieldStrategy.NOT_EMPTY：フィールド値が空でない（文字列型の場合）または NULL でない（その他の型の場合）場合にのみ、そのフィールドを挿入します。
 - FieldStrategy.NEVER：フィールド値が NULL でない場合でも、そのフィールドを挿入しません。
-- FieldStrategy.IGNORED：判定を無視します。効果は "ALWAYS" と同じです <Badge text="@Deprecated" type="error"/>
 
 **設定例**：
 
@@ -776,7 +758,7 @@ Update 時のフィールド検証戦略を制御します。
 mybatis-plus:
   global-config:
     db-config:
-      update-strategy: IGNORED
+      update-strategy: ALWAYS
 ```
 
 ### whereStrategy

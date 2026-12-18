@@ -40,7 +40,7 @@ FastAutoGenerator.create("url", "username", "password")
 <LastedDependency groupId="com.baomidou" artifactId="mybatis-plus-generator" />
 
 :::note
-この新しいコードジェネレータは 3.5.1 バージョンで追加され、過去バージョンとの互換性はありません！3.5.1 より前のバージョンを使用している場合は、[コードジェネレータ](/guides/code-generator/) を参照して設定と使用を行ってください。
+旧版については [コードジェネレータ](/ja/guides/code-generator/) を参照してください。
 :::
 
 コードジェネレータはテンプレートエンジンを使用するため、お好みのテンプレートエンジンを各自導入してください。MyBatis-Plus Generator は以下のテンプレートエンジンをサポートしています：
@@ -88,7 +88,7 @@ FastAutoGenerator.create("url", "username", "password")
    - SqlServer：ドライバがサポートしていない
 3. 一部の PostgreSQL 型の処理が不十分（json、jsonb、uuid、xml、money 型など）。解決方法：
    - カスタム型に変換し、カスタム TypeHandler で処理する。
-   - typeConvertHandler を拡張して処理する（3.5.3.3 以降で typeName の取得が追加された）。
+   - typeConvertHandler を拡張して処理する。
 4. MySQL の tinyint フィールド変換問題：
    - フィールド長が 1 の場合、Boolean フィールドに変換できない。データベース接続指定時に `&tinyInt1isBit=true` を追加することを推奨。
    - フィールド長が 1 より大きい場合、デフォルトで Byte に変換される。Integer に変換し続けたい場合は、以下のコードを使用：

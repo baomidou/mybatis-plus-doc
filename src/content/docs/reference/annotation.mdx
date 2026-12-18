@@ -5,7 +5,6 @@ sidebar:
 ---
 
 import { LinkCard } from '@astrojs/starlight/components';
-import Badge from "@/components/Badge.astro";
 
 本文详细介绍了 MyBatisPlus 注解的用法及属性，提供了源码链接以便深入理解。欢迎通过下方链接查看注解类的源码。
 
@@ -91,8 +90,7 @@ MyBatis 只支持将 typeHandler 写在两个地方：
 
 <p>
     **类型：** `String[]` <br/>
-    **默认值：** `{}` <br/>
-    **添加于：** <Badge text="@since 3.3.1" vertical="middle"/>
+    **默认值：** `{}`
 </p>
 
 指定在映射时需要排除的属性名。这些属性将不会被包含在生成的 SQL 语句中。
@@ -135,8 +133,8 @@ public class User {
 - `IdType.AUTO`：使用数据库自增 ID 作为主键。
 - `IdType.NONE`：无特定生成策略，如果全局配置中有 IdType 相关的配置，则会跟随全局配置。
 - `IdType.INPUT`：在插入数据前，由用户自行设置主键值。
-- `IdType.ASSIGN_ID`：自动分配 `ID`，适用于 `Long`、`Integer`、`String` 类型的主键。默认使用雪花算法通过 `IdentifierGenerator` 的 `nextId` 实现。<Badge text="@since 3.3.0"/>
-- `IdType.ASSIGN_UUID`：自动分配 `UUID`，适用于 `String` 类型的主键。默认实现为 `IdentifierGenerator` 的 `nextUUID` 方法。<Badge text="@since 3.3.0"/>
+- `IdType.ASSIGN_ID`：自动分配 `ID`，适用于 `Long`、`Integer`、`String` 类型的主键。默认使用雪花算法通过 `IdentifierGenerator` 的 `nextId` 实现。
+- `IdType.ASSIGN_UUID`：自动分配 `UUID`，适用于 `String` 类型的主键。默认实现为 `IdentifierGenerator` 的 `nextUUID` 方法。
 
 :::note
 请注意，已弃用的ID类型（如 `ID_WORKER`, `UUID`, `ID_WORKER_STR`）应避免使用，并使用 `ASSIGN_ID` 或 `ASSIGN_UUID` 代替。这些新的策略提供了更好的灵活性和兼容性。
@@ -308,7 +306,6 @@ WHERE id = 1;
 - FieldStrategy.NOT_NULL：仅在字段值不为 NULL 时插入该字段。
 - FieldStrategy.NOT_EMPTY：仅在字段值不为空（对于字符串类型）或不为 NULL（对于其他类型）时插入该字段。
 - FieldStrategy.NEVER：从不插入该字段，即使字段值不为 NULL。
-- ~~FieldStrategy.IGNORED~~：已在 `3.5.11` 版本移除，请改用效果相同的 `FieldStrategy.ALWAYS`。
 
 **示例说明**
 

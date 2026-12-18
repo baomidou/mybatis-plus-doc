@@ -4,7 +4,6 @@ sidebar:
   order: 2
 ---
 import { LinkCard } from '@astrojs/starlight/components';
-import Badge from "@/components/Badge.astro";
 
 本文では、MyBatisPlus アノテーションの使用方法と属性について詳細に説明し、より深く理解するためのソースコードリンクを提供します。以下のリンクからアノテーションクラスのソースコードを確認できます。
 
@@ -90,8 +89,7 @@ MyBatis が typeHandler の記述をサポートしているのは、以下の2�
 
 <p>
     **タイプ：** `String[]` <br/>
-    **デフォルト値：** `{}` <br/>
-    **追加バージョン：** <Badge text="@since 3.3.1" vertical="middle"/>
+    **デフォルト値：** `{}`
 </p>
 
 マッピング時に除外するプロパティ名を指定します。これらのプロパティは生成される SQL 文に含まれません。
@@ -134,8 +132,8 @@ public class User {
 - `IdType.AUTO`：データベースの自動増分IDを主キーとして使用します。
 - `IdType.NONE`：特定の生成戦略はありません。グローバル設定にIdType関連の設定がある場合は、グローバル設定に従います。
 - `IdType.INPUT`：データ挿入前に、ユーザーが自身で主キーの値を設定します。
-- `IdType.ASSIGN_ID`：`ID`を自動的に割り当てます。`Long`、`Integer`、`String` タイプの主キーに適用されます。デフォルトでは、雪花アルゴリズムを利用し、`IdentifierGenerator` の `nextId` メソッドを通じて実装されます。<Badge text="@since 3.3.0"/>
-- `IdType.ASSIGN_UUID`：`UUID`を自動的に割り当てます。`String` タイプの主キーに適用されます。デフォルトの実装は `IdentifierGenerator` の `nextUUID` メソッドです。<Badge text="@since 3.3.0"/>
+- `IdType.ASSIGN_ID`：`ID`を自動的に割り当てます。`Long`、`Integer`、`String` タイプの主キーに適用されます。デフォルトでは、雪花アルゴリズムを利用し、`IdentifierGenerator` の `nextId` メソッドを通じて実装されます。
+- `IdType.ASSIGN_UUID`：`UUID`を自動的に割り当てます。`String` タイプの主キーに適用されます。デフォルトの実装は `IdentifierGenerator` の `nextUUID` メソッドです。
 
 :::note
 非推奨となったIDタイプ（`ID_WORKER`、`UUID`、`ID_WORKER_STR`など）は使用を避け、代わりに `ASSIGN_ID` または `ASSIGN_UUID` を使用してください。これらの新しい戦略は、より優れた柔軟性と互換性を提供します。
@@ -307,7 +305,6 @@ WHERE id = 1;
 - FieldStrategy.NOT_NULL：フィールド値が NULL でない場合にのみ、そのフィールドを挿入します。
 - FieldStrategy.NOT_EMPTY：フィールド値が空でない（文字列型の場合）または NULL でない（その他の型の場合）場合にのみ、そのフィールドを挿入します。
 - FieldStrategy.NEVER：フィールド値が NULL でない場合でも、そのフィールドを挿入しません。
-- FieldStrategy.IGNORED： 判定を無視し、効果は "ALWAYS" と同じです <Badge text="@Deprecated" type="error"/>
 
 **サンプル説明**
 

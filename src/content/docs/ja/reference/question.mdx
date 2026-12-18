@@ -80,7 +80,7 @@ private transient String createTime;
 - Spring MVC 設定（[mybatisplus-spring-mvc](https://gitee.com/baomidou/mybatisplus-spring-mvc/blob/dev/src/main/resources/spring/spring-mybatis.xml) を参照）
 
 ```xml
-<bean id="sqlSessionFactory" class="com.baomidou.mybatisplus.extension.spring.MybatisSqlSessionFactoryBean">
+<bean id="sqlSessionFactory" class="com.baomidou.mybatisplus.spring.MybatisSqlSessionFactoryBean">
     <property name="dataSource" ref="dataSource" />
     <property name="typeAliasesPackage" value="xxx.entity" />
     <property name="mapperLocations" value="classpath*:/mybatis/*/*.xml"/>
@@ -88,7 +88,7 @@ private transient String createTime;
 </bean>
 ```
 
-- Spring Boot 設定（[mybatisplus-spring-boot](https://gitee.com/baomidou/mybatisplus-spring-boot/blob/2.x/src/main/resources/application.yml) を参照）
+- Spring Boot の設定
 
 ```yaml
 mybatis-plus:
@@ -154,7 +154,7 @@ mybatis-plus:
   java.lang.NoSuchMethodError: org.apache.ibatis.session.Configuration.getDefaultScriptingLanguageInstance() Lorg/apache/ibatis/scripting/LanguageDriver
   ```
 
-  バージョン導入の問題：このメソッドは 3.4.1 バージョンには存在せず、3.4.2 バージョンで導入されました！
+  MyBatis の依存関係の競合を確認し、実行時のバージョンが MyBatis-Plus と互換性があることを確認してください。
 
 ## Long 型主キーの自動入力が有効にならない問題について
 
@@ -208,32 +208,11 @@ JavaScript は Java の長整数型 Long を処理できず、精度損失が発
 
 ## 挿入または更新するフィールドに空文字列または `null` がある場合
 
-FieldStrategy には 3 つの戦略があります：
+`@TableField(updateStrategy = FieldStrategy.ALWAYS)` を指定すると、値が `null` の場合も更新対象に含まれます。グローバル設定の `mybatis-plus.global-config.db-config.update-strategy` は既定の戦略を使用するすべてのフィールドに適用されます。
 
-- IGNORED：無視する
-- NOT_NULL：NULL でない（デフォルト戦略）
-- NOT_EMPTY：空でない
-
-ユーザーがフィールドを空文字列または `null` に更新する必要がある場合、`FieldStrategy` の戦略を調整する必要があります：
-
-- 方法 1：グローバルな検証戦略を調整する
-
-  GlobalConfiguration 属性 fieldStrategy を注入して設定します
-
-- 方法 2：フィールド検証アノテーションを調整する
-
-   具体的な状況に応じて、更新が必要なフィールドで検証アノテーションを調整します。例えば、空でないことを検証する場合：
+特定の更新でのみ `null` を設定するには、`UpdateWrapper.set` を使用します。
 
   ```java
-  @TableField(strategy=FieldStrategy.NOT_EMPTY)
-  ```
-
-- 方法 3：`UpdateWrapper` を使用する (3.x)
-
-  以下の方法を使用して更新または挿入操作を実行します：
-
-  ```java
-  //updateAllColumnById(entity) // 全フィールド更新: 3.0 で削除されました
   mapper.update(
      new User().setName("mp").setAge(3),
      Wrappers.<User>lambdaUpdate()
@@ -275,20 +254,7 @@ insert 後、主キーは自動的にエンティティの ID フィールドに
 
 ## MP で特定のフィールドのみを検索する方法
 
-EntityWrapper.sqlSelect で検索したいフィールドを設定します
-
 ```java
-//2.x
-EntityWrapper<H2User> ew = new EntityWrapper<>();
-ew.setSqlSelect("test_id as id, name, age");//3つのフィールドのみを検索
-List<H2User> list = userService.selectList(ew);
-for(H2User u:list){
-    Assert.assertNotNull(u.getId());
-    Assert.assertNotNull(u.getName());
-    Assert.assertNull(u.getPrice()); // このフィールドは検索されていません
-}
-
-//3.x
 mapper.selectList(
     Wrappers.<User>lambdaQuery()
     .select(User::getId, User::getName)
@@ -307,7 +273,7 @@ mapper.selectList(
 
 ## Mapper 層のセカンダリキャッシュ更新問題
 
-MyBatis の方法でサードパーティのセカンダリキャッシュを設定し、かつ 2.0.9 以上のバージョンを使用している場合、組み込みのメソッドではキャッシュ内容を更新できないことがあります。以下のいずれかの方法で解決してください（二択）：
+MyBatis の方法でサードパーティのセカンダリキャッシュを設定し場合、組み込みのメソッドではキャッシュ内容を更新できないことがあります。以下のいずれかの方法で解決してください（二択）：
 
 1. コード内の MyBatis の Mapper 層にキャッシュ注釈を追加し、implementation または eviction の値をキャッシュインターフェースの実装クラスとして宣言する
 ```java
@@ -408,9 +374,7 @@ wrapper.last("limit 1");
 
 単一 SQL 文での挿入方式を使用したい場合は、オプションメソッド [insertbatchsomecolumn](https://baomidou.com/pages/49cc81/#insertbatchsomecolumn) を自行注入するか、[SQL インジェクター](https://baomidou.com/pages/42ea4a/)で提供されているメソッドを参照してください。
 
-## 3.xバージョンにおけるデータベースキーワードの処理方法
-
-MyBatis-Plus 3.xでは、キーワードを自動的に識別して処理する機能は提供されなくなりました。データベースキーワードの処理方法には以下のいくつかの方法があります：
+## データベースの予約語の扱い
 
 1. 異なるデータベースではキーワードの処理方法が異なるため、保守が困難です。データベース設計時には、フィールド名やテーブル名としてキーワードを使用しないことを推奨します。
 
@@ -424,45 +388,15 @@ MyBatis-Plus 3.xでは、キーワードを自動的に識別して処理する�
 
 ## MybatisPlusException: プロパティ名 "xxx" に対応するデータベース列名が見つかりません！
 
-MyBatis Plus 3.1.1 以降のバージョンで発生する問題について：
-
 **現象**: 単体テストでは問題ありませんが、サーバーを起動してデバッグする際にこの例外が発生します。
 
-**原因**: 3.1.1 以降のバージョンでは、フィールドキャッシュの最適化が行われており、元のクラス名（className）の代わりに `.class` をキーとして使用しています。しかし、dev-tools を使用している場合、`.class` が異なるクラスローダーでロードされる可能性があり、その結果、プロパティが見つからない状況が発生します。
+**原因**: dev-tools が同じクラスを異なるクラスローダーでロードすると、フィールドキャッシュでプロパティが見つからないことがあります。
 
 **解決策**: dev-tools プラグインを削除してください。これにより、異なるクラスローダーで `.class` がロードされるのを防ぎ、この例外問題を解決できます。
 
-## カラム "create_time" を結果セットから取得しようとした際のエラー。原因: java.sql.SQLFeatureNotSupportedException
+## 日付型のマッピングで SQLFeatureNotSupportedException が発生する
 
-MyBatis Plus 3.1.1 以降のバージョンで発生する問題です：
-
-**現象**: Druid データソースを統合している環境で、3.1.1 以降のバージョンにアップグレードした後、エラー `java.sql.SQLFeatureNotSupportedException` が発生します。3.1.0 以前のバージョンではこの問題は発生しません。
-
-**原因**: MyBatis Plus 3.1.1 以降のバージョンでは、新しいバージョンの JDBC が採用され、新しい日付型（例: `LocalDateTime`）の処理方法がアップグレードされました。しかし、Druid は 1.1.21 より前のバージョンではこの機能をサポートしておらず、この例外が発生します。詳細については、[関連する Issue](https://github.com/baomidou/mybatis-plus/issues/1245) を参照してください。
-
-**解決策**:
-1.  Druid データソースを 1.1.21 以降のバージョンにアップグレードすることで、この問題を解決できます。
-2.  Druid データソースをアップグレードできない場合は、MyBatis Plus のバージョンを 3.1.0 以前に維持することを選択できます。
-3.  最新の MyBatis Plus バージョンを引き続き使用する場合は、この例外を回避するために、新しいバージョンの JDBC と互換性のある他のデータソースへの変更を検討できます。
-
-## MyBatis Plus を 3.1.1 以降にアップグレード後、新しい日付型がマッピングできないエラー
-
-MyBatis Plus を 3.1.0 以下のバージョンから上位バージョンにアップグレードし、新しい日付型（LocalDateTime など）がマッピングできないエラーが発生した場合、以下の理由が考えられます：
-
-MP_3.1.0 およびそれ以前のバージョンは MyBatis 3.5.0 に依存しています。一方、MP_3.1.1 では MyBatis の依存関係が 3.5.1 にアップグレードされました。MyBatis 3.5.1 では、新しい日付型には JDBC 4.2 API をサポートする JDBC ドライバが必要です。
-
-お使いの JDBC ドライバのバージョンが JDBC 4.2 API をサポートしていない場合、新しい日付型がマッピングできないエラーが発生します。
-
-[MyBatis 公式ブログ](blog.mybatis.org) の内容を参照：
-```text
-There is one backward incompatible changes since 3.5.0.
-    Because of the fix for #1478 , LocalDateTypeHandler, LocalTimeTypeHandler and LocalDateTimeTypeHandler now require a JDBC driver that supports JDBC 4.2 API.
-    [EDIT] These type handlers no longer work with Druid. Please see #1516 .
-```
-
-解決策：
-- JDBC ドライバを JDBC 4.2 API をサポートするバージョンにアップグレードしてください。
-- JDBC ドライバをアップグレードできない場合は、MyBatis Plus のバージョンを 3.1.0 またはそれ以前のバージョンにロールバックすることを検討してください。
+`LocalDateTime` などの日付型には JDBC 4.2 対応ドライバーが必要です。JDBC ドライバーをアップグレードし、Druid を使用している場合は 1.1.21 以降に更新するか、互換性のあるデータソースを使用してください。[関連 issue](https://github.com/baomidou/mybatis-plus/issues/1245) も参照してください。
 
 ## "mybatis-plus.configuration.incomplete-result-maps[0].assistant.configuration.mapped-statements[0].parameter-map.parameter-mappings[0]" 配下のプロパティを org.apache.ibatis.mapping.ParameterMapping にバインドできませんでした
 
@@ -475,15 +409,6 @@ Spring Boot バージョンを 2.2.0 からより新しいバージョンにア�
 **解決策**:
 1. Spring Boot を 2.1.x バージョンにダウングレードするか、2.2.1 以降のバージョンにアップグレードしてください。より良い安定性と修正を確保するために、Spring Boot 2.2.2 への直接アップグレードを推奨します。
 
-## 分離パッケージデプロイ時の ClassNotFoundException
-
-現象：開発ツール内での実行では問題ありませんが、プロジェクトをパッケージ化してサーバーにデプロイした後、Lambda 式を実行すると ClassNotFoundException が発生します。
-
-MyBatis-Plus 3.3.2 より前のバージョンでは、分離パッケージデプロイ時に ClassNotFoundException の問題が発生する場合、逆シリアル化操作の実行中にクラスローダーでエラーが発生している可能性があります。
-
-解決策：
-1. `spring-boot-maven-plugin` プラグインを除去してパッケージ化する、または
-2. MyBatis-Plus 3.3.2 バージョンにアップグレードする。操作については、サンプル [分離パッケージ](https://gitee.com/baomidou/mybatis-plus-samples/tree/master/mybatis-plus-sample-assembly) を参照してください。
 
 ## MyBatis 内部ログ記録の有効化
 
@@ -632,7 +557,7 @@ MyBatis Plus が複合主キーをサポートせず、一意な ID の使用を
 
   例: java -Djava.security.egd=file:/dev/urandom -jar xxxx.jar
 
-## 3.5.7+ バージョンにおける Db.saveBatch の戻り値が常に false になる問題
+## Db.saveBatch の戻り値が常に false になる問題
 
 - 原因：ドライバーの設定に互換性がないため
 > 解決策：ドライバー接続から `rewriteBatchedStatements=true` 設定を削除してください
@@ -664,12 +589,12 @@ mybatis-plus:
 defaultメソッド: 実際に呼び出されるメソッドを直接書き換えるか、元のdefaultメソッドを実際のインターフェースメソッドとして書き換えた後、XMLまたはアノテーション方式で実行文を書き換えます。
 
 ```java
-// 方式一: アノテーション方式によるBaseMapperのselectPageメソッドの書き換え（低バージョンではインターフェースメソッドの場合があります。ここでは新版のdefaultを例とします）
+// 方式一: アノテーション方式によるBaseMapperのselectPageメソッドの書き換え
 @Override
 @Select("select * from h2user")
 <P extends IPage<H2User>> P selectPage(P page, @Param(Constants.WRAPPER) Wrapper<H2User> queryWrapper);
 
-// 方式二: XML方式によるBaseMapperのselectPageメソッドの書き換え（低バージョンではインターフェースメソッドの場合があります。ここでは新版のdefaultを例とします）
+// 方式二: XML方式によるBaseMapperのselectPageメソッドの書き換え
 @Override
 <P extends IPage<H2User>> P selectPage(P page, @Param(Constants.WRAPPER) Wrapper<H2User> queryWrapper);
 // ここでXML内でselectPageのクエリ文を自分で書き換えます
@@ -715,9 +640,7 @@ compileKotlin {
 
   参考リンク: https://github.com/JSQLParser/JSqlParser/issues/1988
 
-  mybatis-plusはバージョン3.5.3.2以降、フレームワーク内で組み込み注入されるSQLの改行処理に対応していますが、プロジェクト内で独自に記述されたステートメントについては、自身で処理する必要があります。
-
-- 注意: バージョン3.5.10および3.5.10.1では、プロジェクト内の改行状況を処理しますが、プロジェクト内で単行コメント（`--` または `#` のようなステートメント）を使用している場合の処理はサポートされていません。バージョン3.5.11以降ではこの処理は行われなくなります。連続した改行を含むステートメントを処理する必要がある場合は、以下の方法で対応できます。
+カスタム SQL 内の連続する改行は、次のいずれかの方法で処理できます。
 
 方法一:
 ```java

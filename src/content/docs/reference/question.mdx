@@ -82,7 +82,7 @@ private transient String createTime;
 - Spring MVC 配置（参考[mybatisplus-spring-mvc](https://gitee.com/baomidou/mybatisplus-spring-mvc/blob/dev/src/main/resources/spring/spring-mybatis.xml)）
 
 ```xml
-<bean id="sqlSessionFactory" class="com.baomidou.mybatisplus.extension.spring.MybatisSqlSessionFactoryBean">
+<bean id="sqlSessionFactory" class="com.baomidou.mybatisplus.spring.MybatisSqlSessionFactoryBean">
     <property name="dataSource" ref="dataSource" />
     <property name="typeAliasesPackage" value="xxx.entity" />
     <property name="mapperLocations" value="classpath*:/mybatis/*/*.xml"/>
@@ -90,7 +90,7 @@ private transient String createTime;
 </bean>
 ```
 
-- Spring Boot 配置（参考[mybatisplus-spring-boot](https://gitee.com/baomidou/mybatisplus-spring-boot/blob/2.x/src/main/resources/application.yml)）
+- Spring Boot 配置
 
 ```yaml
 mybatis-plus:
@@ -157,8 +157,7 @@ mybatis-plus:
   java.lang.NoSuchMethodError: org.apache.ibatis.session.Configuration.getDefaultScriptingLanguageInstance() Lorg/apache/ibatis/scripting/LanguageDriver
   ```
 
-  版本引入问题：3.4.1 版本里没有，3.4.2 里面才有！
-
+  检查 MyBatis 依赖是否冲突，确保运行时加载的版本与 MyBatis-Plus 兼容。
 
 ## 关于 Long 型主键填充不生效的问题
 
@@ -222,10 +221,6 @@ JavaScript 无法处理 Java 的长整型 Long 导致精度丢失，具体表现
 - DEFAULT：跟随全局配置，只用于注解
 - NEVER：不加入 SQL
 
-:::note
-`FieldStrategy.IGNORED` 已在 `3.5.11` 版本移除，请改用效果相同的 `FieldStrategy.ALWAYS`。
-:::
-
 当用户有更新字段为 空字符串 或者 `null` 的需求时，需要对 `FieldStrategy` 策略进行调整：
 
 - 方式一：调整全局的验证策略
@@ -247,12 +242,11 @@ JavaScript 无法处理 Java 的长整型 Long 导致精度丢失，具体表现
   @TableField(updateStrategy = FieldStrategy.ALWAYS)
   ```
 
-- 方式三：使用 `UpdateWrapper` (3.x)
+- 方式三：使用 `UpdateWrapper`
 
-  使用以下方法来进行更新或插入操作：
+  如果只需在本次更新中将字段设为 `null`，可显式调用 `set`。
 
   ```java
-  //updateAllColumnById(entity) // 全部字段更新: 3.0已经移除
   mapper.update(
      new User().setName("mp").setAge(3),
      Wrappers.<User>lambdaUpdate()
@@ -296,20 +290,7 @@ insert 后主键会自动 set 到实体的 ID 字段，所以你只需要 getId(
 
 ## MP 如何查指定的几个字段
 
-EntityWrapper.sqlSelect 配置你想要查询的字段
-
 ```java
-//2.x
-EntityWrapper<H2User> ew = new EntityWrapper<>();
-ew.setSqlSelect("test_id as id, name, age");//只查询3个字段
-List<H2User> list = userService.selectList(ew);
-for(H2User u:list){
-    Assert.assertNotNull(u.getId());
-    Assert.assertNotNull(u.getName());
-    Assert.assertNull(u.getPrice()); // 这个字段没有查询出来
-}
-
-//3.x
 mapper.selectList(
     Wrappers.<User>lambdaQuery()
     .select(User::getId, User::getName)
@@ -329,7 +310,7 @@ mapper.selectList(
 
 ## Mapper 层二级缓存刷新问题
 
-如果你按照 mybatis 的方式配置第三方二级缓存，并且使用 2.0.9 以上的版本，则会发现自带的方法无法更新缓存内容，那么请按如下方式解决（二选一）：
+如果你按照 MyBatis 的方式配置第三方二级缓存，可能会发现自带的方法无法更新缓存内容，那么请按如下方式解决（二选一）：
 
 1.在代码中 mybatis 的 mapper 层添加缓存注释，声明 implementation 或 eviction 的值为 cache 接口的实现类
 ```java
@@ -435,9 +416,7 @@ wrapper.last("limit 1");
 
 如果您想使用单条 SQL 插入方案，可以自行注入选装方法 [insertbatchsomecolumn](https://baomidou.com/pages/49cc81/#insertbatchsomecolumn)，或查看[SQL 注入器](https://baomidou.com/pages/42ea4a/)中提供的方法。
 
-## 3.x版本中数据库关键字处理方法
-
-在 MyBatis Plus 3.x 中，不再提供自动识别关键字进行处理的功能。处理数据库关键字的方法有以下几种：
+## 如何处理数据库关键字
 
 1. 不同数据库对关键字的处理方式不同，因此很难维护。在数据库设计时，建议避免使用关键字作为字段名或表名。
 
@@ -452,48 +431,16 @@ wrapper.last("limit 1");
 
 ## MybatisPlusException: Your property named "xxx" cannot find the corresponding database column name!
 
-针对 MyBatis Plus 3.1.1 及更高版本出现的问题：
-
 现象：在单元测试中没有问题，但是在启动服务器进行调试时出现该异常。
 
-原因：在 3.1.1 版本及以后的版本中，针对字段缓存进行了优化，使用 `.class` 作为键来替换了原来的类名（className）。然而，当使用 dev-tools 时，可能会导致 `.class` 使用不同的类加载器加载，从而导致出现找不到属性的情况。
+原因：使用 dev-tools 时，同一个类可能被不同的类加载器加载，导致字段缓存无法找到对应属性。
 
 解决方案：移除 dev-tools 插件。这样可以避免使用不同的类加载器加载 `.class`，从而解决该异常问题。
 
 
-## Error attempting to get column "create_time" from result set. Cause: java.sql.SQLFeatureNotSupportedException
+## 日期类型映射出现 SQLFeatureNotSupportedException
 
-针对 MyBatis Plus 3.1.1 及更高版本出现的问题：
-
-现象：在集成 Druid 数据源时，升级到 3.1.1 版本及之后的版本后，出现错误：java.sql.SQLFeatureNotSupportedException。而在 3.1.0 版本之前没有此问题。
-
-原因：MyBatis Plus 3.1.1 版本及更高版本采用了新版 JDBC，对于新的日期类型（如 LocalDateTime）处理方式进行了升级。然而，Druid 在 1.1.21 版本之前不支持此特性，导致出现此异常。详细信息请参考[相关问题](https://github.com/baomidou/mybatis-plus/issues/1245)。
-
-解决方案：
-1. 将 Druid 数据源升级至 1.1.21 版本以上，以解决此问题。
-2. 如果无法升级 Druid 数据源，可以选择保持 MyBatis Plus 版本在 3.1.0 及之前的版本。
-3. 若要继续使用最新的 MyBatis Plus 版本，可以考虑更换其他兼容新版 JDBC 的数据源，以避免出现此异常。
-
-
-## 升级 MyBatis Plus 到 3.1.1 及更高版本后，新日期类型无法映射报错
-
-如果您将 MyBatis Plus 从 3.1.0 及以下版本升级到较高版本，且遇到新日期类型（如 LocalDateTime）无法映射的报错，可能是由于以下原因：
-
-MP_3.1.0 及之前版本依赖的是 MyBatis 3.5.0。而 MP_3.1.1 升级了 MyBatis 的依赖到 3.5.1，而在 MyBatis 3.5.1 中，新日期类型需要 JDBC 驱动支持 JDBC 4.2 API。
-
-如果您的 JDBC 驱动版本不支持 JDBC 4.2 API，就会出现无法映射新日期类型的报错。
-
-参考 [MyBatis 官方博客](blog.mybatis.org) 的内容：
-```text
-There is one backward incompatible changes since 3.5.0.
-    Because of the fix for #1478 , LocalDateTypeHandler, LocalTimeTypeHandler and LocalDateTimeTypeHandler now require a JDBC driver that supports JDBC 4.2 API.
-    [EDIT] These type handlers no longer work with Druid. Please see #1516 .
-```
-
-解决方案：
-- 升级您的 JDBC 驱动至支持 JDBC 4.2 API 的版本。
-- 如果无法升级 JDBC 驱动，可以考虑将 MyBatis Plus 版本回滚至 3.1.0 或之前的版本。
-
+`LocalDateTime` 等日期类型需要支持 JDBC 4.2 的驱动。请升级 JDBC 驱动；使用 Druid 时，升级至 1.1.21 或更高版本，或使用兼容的数据源。参见[相关问题](https://github.com/baomidou/mybatis-plus/issues/1245)。
 
 ## Failed to bind properties under "mybatis-plus.configuration.incomplete-result-maps[0].assistant.configuration.mapped-statements[0].parameter-map.parameter-mappings[0]" to org.apache.ibatis.mapping.ParameterMapping
 
@@ -507,16 +454,6 @@ There is one backward incompatible changes since 3.5.0.
 1. 将 Spring Boot 降级至 2.1.x 版本，或升级至 2.2.1 版本以上。建议直接升级至 Spring Boot 2.2.2 版本以获取更好的稳定性和修复。
    
 
-
-## 分离打包部署出现 ClassNotFoundException
-
-现象：在开发工具中运行没有问题，但是将项目打包部署到服务器后，执行 Lambda 表达式时出现 ClassNotFoundException。
-
-针对 MyBatis Plus 3.3.2 以下版本，如果在分离打包部署时出现 ClassNotFoundException 的问题，可能是因为在执行反序列化操作时，类加载器发生了错误。
-
-解决方案：
-1. 去除 `spring-boot-maven-plugin` 插件进行打包，或者
-2. 升级至 MyBatis Plus 3.3.2 版本。您可以参考示例 [分离打包](https://gitee.com/baomidou/mybatis-plus-samples/tree/master/mybatis-plus-sample-assembly) 进行操作。
 
 
 ## 启用 MyBatis 内部日志记录
@@ -672,7 +609,7 @@ MyBatis Plus 不支持复合主键并强制使用唯一的 ID，这是出于以�
 
   示例: java -Djava.security.egd=file:/dev/urandom -jar xxxx.jar
 
-## 3.5.7+ 版本 Db.saveBatch 返回值一直为 false
+## Db.saveBatch 返回值一直为 false
 
 - 原因：驱动配置不兼容
 > 解决方案：驱动连接去掉 `rewriteBatchedStatements=true` 配置
@@ -704,12 +641,12 @@ mybatis-plus:
 default方法: 直接重写真实调用的方法或者把原default重写为真实接口方法,然后在XML或注解的方式重写执行语句.
 
 ```java
-// 方式一: 注解式重写BaseMapper中selectPage方法(低版本下可能为接口方法,这里以新版default为例)
+// 方式一: 注解式重写BaseMapper中selectPage方法
 @Override
 @Select("select * from h2user")
 <P extends IPage<H2User>> P selectPage(P page, @Param(Constants.WRAPPER) Wrapper<H2User> queryWrapper);
 
-// 方式二: XML式重写BaseMapper中selectPage方法(低版本下可能为接口方法,这里以新版default为例)
+// 方式二: XML式重写BaseMapper中selectPage方法
 @Override
 <P extends IPage<H2User>> P selectPage(P page, @Param(Constants.WRAPPER) Wrapper<H2User> queryWrapper);
 // 这里自己去XML里面重写selectPage的查询语句
@@ -755,9 +692,7 @@ compileKotlin {
 
   参考链接: https://github.com/JSQLParser/JSqlParser/issues/1988
 
-  mybatis-plus自3.5.3.2开始处理了框架内置注入的sql换行处理，但项目里自行编写的得语句需要自行处理。
-
-- 注意: 3.5.10和3.5.10.1版本虽然处理项目里的换行情况，但对项目里使用单行注释(`--`或`#`这种语句处理无法支持)，3.5.11版本后将不再处理，如果你需要处理连续换行语句可通过下面的方式进行处理。
+自定义 SQL 中的连续换行可以用以下两种方式之一处理。
 
 方式一: 
 ```java

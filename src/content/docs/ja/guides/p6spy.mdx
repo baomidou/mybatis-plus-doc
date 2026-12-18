@@ -6,7 +6,7 @@ sidebar:
 
 import LastedDependency from '@/components/LastedDependency.astro';
 
-MyBatis-PlusはSQL分析と出力機能を提供しており、`p6spy`コンポーネントを統合することで、SQL文とその実行時間を簡単に出力できます。この機能はMyBatis-Plus 3.1.0以降のバージョンで利用可能です。
+`p6spy` を導入すると、SQL 文とその実行時間を出力できます。
 
 ## p6spyの概要
 
@@ -123,7 +123,7 @@ public class StdoutLogger extends com.p6spy.engine.spy.appender.StdoutLogger {
 - `url`のプレフィックスは`jdbc:p6spy`とし、その後に実際のデータベース接続アドレスを続ける必要があります。
 - 出力されるSQLが`null`の場合、`excludecategories`に`commit`を追加してください。
 - バッチ操作でSQLが出力されない場合、`excludecategories`から`batch`を削除してください。
-- バッチ操作での重複出力の問題については、`MybatisPlusLogFactory`を使用してください（3.2.1で新規追加）。
+- バッチ操作で SQL が重複して出力される場合は、`MybatisPlusLogFactory` を使用してください。
 - このプラグインはパフォーマンスのオーバーヘッドをもたらす可能性があるため、本番環境での使用は推奨されません。
 
 以上の手順により、開発プロセスでSQL文を簡単に分析および出力できるようになります。最適な使用効果を得るために、実際のニーズに応じて設定を調整してください。

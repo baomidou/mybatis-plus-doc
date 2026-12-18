@@ -4,7 +4,7 @@ sidebar:
   order: 10
 ---
 
-在MyBatis-Plus的`3.5.3+`版本中，引入了一项强大的功能：数据库DDL（数据定义语言）表结构的自动维护。这一功能通过执行SQL脚本来实现数据库模式的初始化和升级，与传统的`flyway`工具相比，它不仅支持分表库，还能够控制代码执行SQL脚本的过程。
+MyBatis-Plus 通过执行 DDL 脚本初始化和升级数据库表结构，支持分库分表，也可以通过代码控制脚本的执行。
 
 ## 功能概述
 
@@ -31,7 +31,7 @@ public class MysqlDdl implements IDdl {
     public List<String> getSqlFiles() {
         return Arrays.asList(
                 "db/tag-schema.sql",
-                // 从`3.5.3.2`版本开始，支持执行存储过程。在文件名后追加`#$$`，其中`$$`是自定义的完整SQL分隔符。
+                // 执行存储过程时，在文件名后追加 `#$$`，使用 `$$` 作为 SQL 分隔符。
                 // 存储过程脚本以`END`结尾，并追加分隔符`END;$$`表示脚本结束。
                 "db/procedure.sql#$$",
                 "D:\\db\\tag-data.sql"
@@ -62,7 +62,6 @@ ddlScript.run(new StringReader("DELETE FROM user;\n" +
     @Bean
     public DdlApplicationRunner ddlApplicationRunner(List<IDdl> ddlList) {
           DdlApplicationRunner ddlApplicationRunner = new DdlApplicationRunner(ddlList);
-        // 下面属性自 3.5.11 开始 ...
         // 设置是否自动提交 默认: true
         ddlApplicationRunner.setAutoCommit(false);
         // 设置脚本遇到错误的处理方式 默认: 忽略错误,打印异常 (如果设置为抛出异常,那会终止下一个sql文件处理)

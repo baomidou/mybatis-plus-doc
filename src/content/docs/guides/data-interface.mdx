@@ -10,7 +10,7 @@ import { Tabs, TabItem } from "@astrojs/starlight/components";
 
 ## Repository Interface
 
-在版本 `v3.5.9` 之后的版本重构 `service` 模块抽象为 `repository` 建议使用 `IRepository` 避免语义层面混乱，使用上与接口 `IService` 用法一致。
+`IRepository` 提供通用的持久化操作，用法与 `IService` 一致。
 
 遵循 `Controller（表现层） -> Service（业务逻辑层） -> Repository（逻辑数据访问层） -> Mapper（物理数据访问层）` 的分层架构，虽然初期会多一些代码量，
 但它带来的职责清晰、易于维护、方便测试和扩展性强等好处，对于构建健壮的企业级应用至关重要。
@@ -30,8 +30,6 @@ public class UserRepository extends CrudRepository<UserMapper, User> implements 
 IService 是 MyBatis-Plus 提供的一个通用 Service 层接口，它封装了常见的 CRUD 操作，包括插入、删除、查询和分页等。通过继承 IService 接口，可以快速实现对数据库的基本操作，同时保持代码的简洁性和可维护性。
 
 IService 接口中的方法命名遵循了一定的规范，如 get 用于查询单行，remove 用于删除，list 用于查询集合，page 用于分页查询，这样可以避免与 Mapper 层的方法混淆。
-
-- 在版本 `3.5.9` 之后的版本建议使用 `IRepository` 逻辑上没有区别，只是语义上更加清晰。
 
 :::tip
 
@@ -899,12 +897,6 @@ SELECT * FROM user WHERE age > 25 LIMIT 10 OFFSET 0
 
 ```java
 // 查询总记录数
-int count();
-// 根据 Wrapper 条件，查询总记录数
-int count(Wrapper<T> queryWrapper);
-
-//自3.4.3.2开始,返回值修改为long
-// 查询总记录数
 long count();
 // 根据 Wrapper 条件，查询总记录数
 long count(Wrapper<T> queryWrapper);
@@ -923,7 +915,7 @@ long count(Wrapper<T> queryWrapper);
 
 ```java
 // 查询用户表中的总记录数
-int totalUsers = userService.count(); // 调用 count 方法
+long totalUsers = userService.count(); // 调用 count 方法
 System.out.println("Total users: " + totalUsers);
 ```
 
@@ -939,7 +931,7 @@ SELECT COUNT(*) FROM user
 // 假设有一个 QueryWrapper 对象，设置查询条件为 age > 25，查询满足条件的用户总数
 QueryWrapper<User> queryWrapper = new QueryWrapper<>();
 queryWrapper.gt("age", 25);
-int totalUsers = userService.count(queryWrapper); // 调用 count 方法
+long totalUsers = userService.count(queryWrapper); // 调用 count 方法
 System.out.println("Total users (age > 25): " + totalUsers);
 ```
 
@@ -1426,18 +1418,6 @@ int insertBatchSomeColumn(List<T> entityList);
 **源码**：[insertBatchSomeColumn](https://github.com/baomidou/mybatis-plus/blob/3.0/mybatis-plus-extension/src/main/java/com/baomidou/mybatisplus/extension/injector/methods/InsertBatchSomeColumn.java) <br/>
 **功能**：这个方法用于批量插入实体对象，但只插入实体对象中指定的某些字段。这在需要批量插入数据，但又不希望插入所有字段时非常有用。 <br/>
 **使用场景**：当你需要批量插入数据，并且希望只插入实体对象中的部分字段，以提高插入效率或保护敏感数据。
-</p>
-
-#### logicDeleteByIdWithFill
-
-```java
-int logicDeleteByIdWithFill(T entity);
-```
-
-<p>
-**源码**：[logicDeleteByIdWithFill](https://github.com/baomidou/mybatis-plus/blob/3.0/mybatis-plus-extension/src/main/java/com/baomidou/mybatisplus/extension/injector/methods/LogicDeleteByIdWithFill.java) <br/>
-**功能**：这个方法用于逻辑删除记录，并填充实体对象中的某些字段。逻辑删除意味着不是真正从数据库中删除记录，而是通过更新某个字段（如 `deleted` 字段）来标记记录已被删除。 <br/>
-**使用场景**：当你需要实现逻辑删除功能，并且希望在删除操作时自动填充实体对象中的某些字段（如删除时间、删除人等）。
 </p>
 
 ### 使用提示

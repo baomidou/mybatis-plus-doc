@@ -7,13 +7,13 @@ sidebar:
 
 import LastedDependency from '@/components/LastedDependency.astro';
 
-全新的 `MyBatis-Plus` 3.0 版本基于 JDK8，提供了 `lambda` 形式的调用，所以安装集成 MP3.0 要求如下：
+安装 MyBatis-Plus 需要以下环境。
 
 - JDK 8+
 - Maven or Gradle
 
 :::caution[注意事项]
-版本 `3.5.9+`  插件部分开始修改为可选依赖，具体查看下文 `maven bom` 部分，根据自行项目选取对应插件支持模块。
+部分插件需要额外的依赖，请按下方 Maven BOM 示例选择对应模块。
 :::
 
 ## Release
@@ -44,7 +44,7 @@ import LastedDependency from '@/components/LastedDependency.astro';
 
 引入 `MyBatis-Plus` 之后请不要再次引入 `MyBatis` 以及 `mybatis-spring-boot-starter`和`MyBatis-Spring`，以避免因版本差异导致的问题。
 
-自**3.5.4**开始，在没有使用`mybatis-plus-boot-starter`或`mybatis-plus-spring-boot3-starter`，或`mybatis-plus-spring-boot4-starter`情况下，请自行根据项目情况引入`mybatis-spring`。
+在 Spring 项目中，如果未使用 MyBatis-Plus 的 Spring Boot Starter，请按需引入 `mybatis-spring`。
 
 :::
 
@@ -52,13 +52,7 @@ import LastedDependency from '@/components/LastedDependency.astro';
 
 快照 SNAPSHOT 版本需要添加仓库，且版本号为快照版本 [点击查看最新快照版本号](https://central.sonatype.com/service/rest/repository/browse/maven-snapshots/com/baomidou/mybatis-plus/)。
 
-:::caution[注意事项]
-
-自3.5.11-SNAPSHOTS开始，中央快照仓库地址变更为 https://central.sonatype.com/repository/maven-snapshots/ ，版本有效期为90天。
-
-当你使用旧版本时,需要修改为: https://oss.sonatype.org/content/repositories/snapshots/
-
-:::
+快照版本的有效期为 90 天。
 
 Maven：
 
@@ -105,7 +99,7 @@ repositories {
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-bom</artifactId>
-            <version>3.5.9+ 版本</version>
+            <version>3.5.19</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -144,7 +138,7 @@ repositories {
 // 依赖管理
 dependencyManagement {
     imports {
-        mavenBom "com.baomidou:mybatis-plus-bom:3.5.9+ 版本"
+        mavenBom "com.baomidou:mybatis-plus-bom:3.5.19"
     }
 }
 

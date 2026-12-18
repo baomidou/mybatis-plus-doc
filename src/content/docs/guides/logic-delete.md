@@ -76,7 +76,6 @@ public class User {
 - **方法一**：使用 `deleteById` 方法。
 - **方法二**：使用 `update` 方法，并使用 `UpdateWrapper.set(column, value)`。
 - **方法三**：使用 `update` 方法，并使用 `UpdateWrapper.setSql("column=value")`。
-- **方法四**：使用 Sql 注入器注入 `com.baomidou.mybatisplus.extension.injector.methods.LogicDeleteByIdWithFill` 并使用（3.5.0版本已废弃，推荐使用deleteById）。
 
 ### 3. 逻辑删除与唯一索引冲突怎么办？
 

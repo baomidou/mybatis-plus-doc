@@ -10,7 +10,7 @@ sidebar:
 
 主键生成策略必须使用 `INPUT` 类型，这意味着主键值需要由用户在插入数据时提供。MyBatis-Plus 支持在父类中定义 `@KeySequence` 注解，子类可以继承使用。
 
-从版本 3.3.0 开始，MyBatis-Plus 会自动识别主键类型，因此不再需要手动指定主键类型。
+MyBatis-Plus 会自动识别主键类型，无需手动指定。
 
 MyBatis-Plus 内置支持多种数据库的主键生成策略，包括：
 

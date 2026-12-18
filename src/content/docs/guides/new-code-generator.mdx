@@ -40,7 +40,7 @@ FastAutoGenerator.create("url", "username", "password")
 <LastedDependency groupId="com.baomidou" artifactId="mybatis-plus-generator" />
 
 :::note
-全新的代码生成器添加于 3.5.1 版本，且对历史版本不兼容！如果您用的是 3.5.1 以下的版本，请参考 [代码生成器](/guides/code-generator/) 进行配置与使用。
+旧版生成器请参考 [代码生成器](/guides/code-generator/)。
 :::
 
 由于代码生成器用到了模板引擎，请自行引入您喜好的模板引擎。MyBatis-Plus Generator 支持如下模板引擎：
@@ -88,7 +88,7 @@ FastAutoGenerator.create("url", "username", "password")
    - SqlServer：驱动不支持
 3. 部分 PostgreSQL 类型处理不佳（如 json、jsonb、uuid、xml、money 类型），解决方法：
    - 转换成自定义的类型配合自定义 TypeHandler 来处理。
-   - 扩展 typeConvertHandler 来处理（3.5.3.3 后增加了 typeName 获取）。
+   - 扩展 typeConvertHandler 来处理。
 4. MySQL 下 tinyint 字段转换问题：
    - 当字段长度为 1 时，无法转换成 Boolean 字段，建议在指定数据库连接时添加 `&tinyInt1isBit=true`。
    - 当字段长度大于 1 时，默认转换成 Byte，如果想继续转换成 Integer，可使用如下代码：
@@ -97,7 +97,6 @@ FastAutoGenerator.create("url", "username", "password")
         FastAutoGenerator.create("url", "username", "password")
                 .dataSourceConfig(builder ->
                         builder.typeConvertHandler((globalConfig, typeRegistry, metaInfo) -> {
-                            // 兼容旧版本转换成Integer
                             if (JdbcType.TINYINT == metaInfo.getJdbcType()) {
                                 return DbColumnType.INTEGER;
                             }

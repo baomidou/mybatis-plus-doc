@@ -897,12 +897,6 @@ These examples demonstrate how the `page` series methods perform paginated queri
 
 ```java
 // Query total record count
-int count();
-// Query total record count based on Wrapper conditions
-int count(Wrapper<T> queryWrapper);
-
-// Starting from version 3.4.3.2, return value changed to long
-// Query total record count
 long count();
 // Query total record count based on Wrapper conditions
 long count(Wrapper<T> queryWrapper);
@@ -921,7 +915,7 @@ long count(Wrapper<T> queryWrapper);
 
 ```java
 // Query the total number of records in the user table
-int totalUsers = userService.count(); // Call count method
+long totalUsers = userService.count(); // Call count method
 System.out.println("Total users: " + totalUsers);
 ```
 
@@ -937,7 +931,7 @@ SELECT COUNT(*) FROM user
 // Assume a QueryWrapper object with condition age > 25, query total users that meet the condition
 QueryWrapper<User> queryWrapper = new QueryWrapper<>();
 queryWrapper.gt("age", 25);
-int totalUsers = userService.count(queryWrapper); // Call count method
+long totalUsers = userService.count(queryWrapper); // Call count method
 System.out.println("Total users (age > 25): " + totalUsers);
 ```
 
@@ -1420,18 +1414,6 @@ int insertBatchSomeColumn(List<T> entityList);
 **Source**: [insertBatchSomeColumn](https://github.com/baomidou/mybatis-plus/blob/3.0/mybatis-plus-extension/src/main/java/com/baomidou/mybatisplus/extension/injector/methods/InsertBatchSomeColumn.java) <br/>
 **Function**: This method performs batch insertion of entity objects, but only inserts specified fields from the entities. This is useful when you need to insert data in batches but don't want to insert all fields. <br/>
 **Use Case**: Use this when you need to batch insert data and only want to insert specific fields from the entity objects, either to improve insertion efficiency or protect sensitive data.
-</p>
-
-#### logicDeleteByIdWithFill
-
-```java
-int logicDeleteByIdWithFill(T entity);
-```
-
-<p>
-**Source**: [logicDeleteByIdWithFill](https://github.com/baomidou/mybatis-plus/blob/3.0/mybatis-plus-extension/src/main/java/com/baomidou/mybatisplus/extension/injector/methods/LogicDeleteByIdWithFill.java) <br/>
-**Function**: This method performs logical deletion of records and populates specific fields in the entity object. Logical deletion means records aren't actually removed from the database, but are marked as deleted by updating a specific field (such as a `deleted` field). <br/>
-**Use Case**: Use this when you need to implement logical deletion functionality and want to automatically populate specific fields in the entity object (like deletion time, deleted by user, etc.) during the deletion operation.
 </p>
 
 ### Usage Tips

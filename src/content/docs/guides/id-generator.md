@@ -4,7 +4,7 @@ sidebar:
   order: 12
 ---
 
-MyBatis-Plus 提供了灵活的自定义ID生成器功能，允许开发者根据业务需求定制ID生成策略。从3.3.0版本开始，默认使用雪花算法结合不含中划线的UUID作为ID生成方式。
+默认情况下，`ASSIGN_ID` 使用雪花算法生成 ID，`ASSIGN_UUID` 生成不含连字符的 UUID。你也可以实现 `IdentifierGenerator` 自定义生成策略。
 
 **MyBatis-Plus自带主键生成策略对比**
 

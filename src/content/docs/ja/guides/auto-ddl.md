@@ -4,7 +4,7 @@ sidebar:
   order: 10
 ---
 
-MyBatis-Plusの`3.5.3+`バージョンでは、強力な新機能としてデータベースDDL（データ定義言語）テーブル構造の自動メンテナンスが導入されました。この機能はSQLスクリプトを実行することでデータベーススキーマの初期化とアップグレードを実現し、従来の`flyway`ツールと比較して、シャーディングデータベースのサポートに加え、コードによるSQLスクリプト実行プロセスの制御が可能です。
+MyBatis-Plus は DDL スクリプトでテーブル構造を初期化・更新します。データベースやテーブルの分割に対応し、コードからスクリプトの実行を制御できます。
 
 ## 機能概要
 
@@ -31,7 +31,7 @@ public class MysqlDdl implements IDdl {
     public List<String> getSqlFiles() {
         return Arrays.asList(
                 "db/tag-schema.sql",
-                // `3.5.3.2`バージョンから、ストアドプロシージャの実行をサポート。ファイル名の後に`#$$`を追加。`$$`はカスタムの完全なSQL区切り文字です。
+                // ストアドプロシージャを実行するにはファイル名の末尾に `#$$` を追加し、`$$` を SQL の区切り文字に指定します。
                 // ストアドプロシージャスクリプトは`END`で終了し、区切り文字`END;$$`を追加してスクリプト終了を示します。
                 "db/procedure.sql#$$",
                 "D:\\db\\tag-data.sql"
@@ -62,7 +62,6 @@ MyBatis-Plusのstarterを統合している場合、DDLスクリプトを実行�
     @Bean
     public DdlApplicationRunner ddlApplicationRunner(List<IDdl> ddlList) {
           DdlApplicationRunner ddlApplicationRunner = new DdlApplicationRunner(ddlList);
-        // 以下のプロパティは 3.5.11 から ...
         // 自動コミットするかどうかを設定 デフォルト: true
         ddlApplicationRunner.setAutoCommit(false);
         // スクリプトエラー発生時の処理方法を設定 デフォルト: エラーを無視、例外を出力 (例外をスローするように設定した場合、次のsqlファイル処理が中止されます)

@@ -156,9 +156,7 @@ PackageConfig packageConfig = new PackageConfig.Builder()
     .build();
 ```
 
-## TemplateConfig
-
-Note: Starting from MyBatis-Plus 3.5.6, template configuration has been moved to `StrategyConfig`. Below is the configuration method after migration.
+## Template configuration
 
 ### Method Description
 
@@ -175,24 +173,10 @@ Note: Starting from MyBatis-Plus 3.5.6, template configuration has been moved to
 ### Example Configuration
 
 ```java
-// Example configuration before version 3.5.6
-TemplateConfig templateConfig = new TemplateConfig.Builder()
-    .disable(TemplateType.ENTITY)
-    .entity("/templates/entity.java")
-    .service("/templates/service.java")
-    .serviceImpl("/templates/serviceImpl.java")
-    .mapper("/templates/mapper.java")
-    .mapperXml("/templates/mapper.xml")
-    .controller("/templates/controller.java")
-    .build();
-
-// Example configuration after version 3.5.6
 StrategyConfig strategyConfig = new StrategyConfig.Builder()
     .entityBuilder()
     .javaTemplate("/templates/entity.java") // Set entity class template
-    .disable() // Disable entity class generation
     .serviceBuilder()
-    .disableService() // Disable Service layer generation
     .serviceTemplate("/templates/service.java") // Set Service template
     .serviceImplTemplate("/templates/serviceImpl.java") // Set ServiceImpl template
     .build();
@@ -280,7 +264,7 @@ Entity strategy configuration allows you to customize the generation rules for e
 | enableFileOverride                          | Overwrite existing files                    | Default: `false`                                              |
 | enableColumnConstant                        | Enable field constant generation                  | Default: `false`                                              |
 | enableChainModel                            | Enable chain model                      | Default: `false`                                              |
-| enableLombok                                | Enable Lombok model                  | Default: `false`  Default includes only Getter,Setter; ToString added since 3.5.10 |
+| enableLombok                                | Enable Lombok model                  | Disabled by default. When enabled, adds `@Getter`, `@Setter` and `@ToString` by default. |
 | enableRemoveIsPrefix                        | Remove 'is' prefix from Boolean type fields | Default: `false`                                              |
 | enableTableFieldAnnotation                  | Generate field annotations when creating entities        | Default: `false`                                              |
 | enableActiveRecord                          | Enable ActiveRecord model            | Default: `false`                                              |
@@ -297,12 +281,12 @@ Entity strategy configuration allows you to customize the generation rules for e
 | idType(IdType)                              | Global primary key type                      |                                                              |
 | convertFileName(ConverterFileName)          | Convert file name                      |                                                              |
 | formatFileName(String)                      | Format file name                    |                                                              |
-| toString(boolean)                           | Whether to generate ToString method              | Default: true, since 3.5.10                                     |
-| fieldUseJavaDoc                             | Enable field JavaDoc comments                  | Default: true, since 3.5.10                                     |
-| classAnnotations(ClassAnnotationAttributes) | Add entity class annotations                    | Since 3.5.10                                                 |
-| tableAnnotationHandler                      | Table annotation handler                      | Since 3.5.10                                                 |
-| tableFieldAnnotationHandler                 | Field annotation handler                    | Since 3.5.10                                                 |
-| enableLombok(ClassAnnotationAttributes...)  | Enable Lombok model and set Lombok annotations  | Since 3.5.10.   Example using @Data: enableLombok(new ClassAnnotationAttributes("@Data","lombok.Data")) |
+| toString(boolean)                           | Whether to generate ToString method              | Default: true                                     |
+| fieldUseJavaDoc                             | Enable field JavaDoc comments                  | Default: true                                     |
+| classAnnotations(ClassAnnotationAttributes) | Add entity class annotations                    | |
+| tableAnnotationHandler                      | Table annotation handler                      | |
+| tableFieldAnnotationHandler                 | Field annotation handler                    | |
+| enableLombok(ClassAnnotationAttributes...)  | Enable Lombok model and set Lombok annotations  | Example using @Data: enableLombok(new ClassAnnotationAttributes("@Data","lombok.Data")) |
 
 #### Example Configuration
 
@@ -406,7 +390,7 @@ Mapper strategy configuration allows you to customize the generation rules for M
 | convertXmlFileName(ConverterFileName)    | Converts XML file name         |                                    |
 | formatMapperFileName(String)             | Formats Mapper file name       |                                    |
 | formatXmlFileName(String)                | Formats XML implementation class file name |                                    |
-| generateMapperMethodHandler | Customizes Mapper method implementation generation | Available since 3.5.10                     |
+| generateMapperMethodHandler | Customizes Mapper method implementation generation |                      |
 
 #### Example Configuration
 
@@ -448,7 +432,7 @@ FastAutoGenerator.create(url, username, password)
                 injectConfig.customFile(new CustomFile.Builder()
                     .fileName("entityDTO.java") // File name
                     .templatePath("templates/entityDTO.java.ftl") // Specify template path
-                    .packageName("dto") // Package name. Starting from version 3.5.10, you can get the full custom package path through the package. Lower versions cannot obtain this. Example: package.entityDTO
+                    .packageName("dto") // Use package.entityDTO in the template for the full package name
                     .build());
       })
     .templateEngine(new FreemarkerTemplateEngine())

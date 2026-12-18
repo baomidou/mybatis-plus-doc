@@ -118,12 +118,6 @@ mybatis-plus:
 TypeHandler is used for custom type conversion.
 :::
 
-### ~~typeEnumsPackage~~
-
-- **Type**: `String`
-- **Default**: `null`
-
-Starting from version 3.5.2, this configuration is invalid. The general enum feature can be used without any configuration.
 
 ### checkConfigLocation <Badge text="Spring Boot Only" type="error"/>
 
@@ -219,7 +213,7 @@ In MyBatis-Plus, this property also affects the generation of the final SQL sele
 - **Type**: `Class<? extends TypeHandler>`
 - **Default**: `org.apache.ibatis.type.EnumTypeHandler`
 
-The default enumeration type handler. If you configure this property, all enumerations will use the specified handler for processing.
+Sets the default handler for ordinary enums. `EnumTypeHandler` stores the name and `EnumOrdinalTypeHandler` stores the ordinal.
 
 **Configuration Example**:
 
@@ -230,18 +224,7 @@ mybatis-plus:
 ```
 
 :::tip
-MyBatis-Plus supports multiple enumeration handling methods, including storing enum names, indices, or custom handling. Starting from version 3.5.2, the default enum handler is `CompositeEnumTypeHandler`, which automatically selects the appropriate handling method based on whether the enumeration is a MyBatis-Plus generic enum.
-
-- org.apache.ibatis.type.EnumTypeHandler : Stores the enum name
-- org.apache.ibatis.type.EnumOrdinalTypeHandler : Stores the enum index
-- com.baomidou.mybatisplus.extension.handlers.MybatisEnumTypeHandler : The enum class must implement the IEnum interface or have fields marked with the @EnumValue annotation. (In versions below 3.1.2, this was EnumTypeHandler)
-- ~~com.baomidou.mybatisplus.extension.handlers.EnumAnnotationTypeHandler: Enum class fields must be marked with the @EnumValue annotation~~
-
-Starting from version 3.5.2, the default enum handler is `CompositeEnumTypeHandler`. It uses `MybatisEnumTypeHandler` internally to process enums defined as MyBatis-Plus generic enums (those that implement `IEnum` or have the `EnumValue` annotation).
-
-For other enums, it uses the internal property `defaultEnumTypeHandler` (default: `org.apache.ibatis.type.EnumTypeHandler`) for processing.
-
-This configuration only changes the value of `CompositeEnumTypeHandler#defaultEnumTypeHandler`.
+For enums implementing `IEnum` or using `@EnumValue`, `CompositeEnumTypeHandler` delegates to `MybatisEnumTypeHandler` regardless of this setting.
 :::
 
 ### aggressiveLazyLoading
@@ -455,7 +438,7 @@ public MetaObjectHandler metaObjectHandler() {
 }
 ```
 
-### identifierGenerator<Badge text="Since 3.3.0" type="error"/>
+### identifierGenerator
 
 - **Type**: `com.baomidou.mybatisplus.core.incrementer.IdentifierGenerator`
 - **Default**: `com.baomidou.mybatisplus.core.incrementer.DefaultIdentifierGenerator`
@@ -506,8 +489,8 @@ Global default primary key type.
 - `IdType.AUTO`: Uses database auto-increment ID as the primary key.
 - `IdType.NONE`: No specific generation strategy. If global configuration contains IdType-related settings, it will follow the global configuration.
 - `IdType.INPUT`: You manually set the primary key value before inserting data.
-- `IdType.ASSIGN_ID`: Automatically assigns an `ID`, suitable for primary keys of type `Long`, `Integer`, or `String`. By default, it uses the snowflake algorithm implemented via `IdentifierGenerator`'s `nextId` method. <Badge text="@since 3.3.0"/>
-- `IdType.ASSIGN_UUID`: Automatically assigns a `UUID`, suitable for primary keys of type `String`. The default implementation uses `IdentifierGenerator`'s `nextUUID` method. <Badge text="@since 3.3.0"/>
+- `IdType.ASSIGN_ID`: Automatically assigns an `ID`, suitable for primary keys of type `Long`, `Integer`, or `String`. By default, it uses the snowflake algorithm implemented via `IdentifierGenerator`'s `nextId` method.
+- `IdType.ASSIGN_UUID`: Automatically assigns a `UUID`, suitable for primary keys of type `String`. The default implementation uses `IdentifierGenerator`'s `nextUUID` method.
 
 **Configuration Example**:
 
@@ -566,7 +549,7 @@ mybatis-plus:
       column-format: %s_field
 ```
 
-### tableFormat<Badge text="Since 3.5.3.2" type="error"/>
+### tableFormat
 
 - Type: `String`
 - Default: `null`
@@ -582,7 +565,7 @@ mybatis-plus:
       table-format: tbl_%s
 ```
 
-### propertyFormat<Badge text="Since 3.3.0" type="error"/>
+### propertyFormat
 
 - Type: `String`
 - Default: `null`
@@ -713,7 +696,6 @@ Controls the field validation strategy during INSERT operations.
 - FieldStrategy.NOT_NULL: Inserts the field only when its value is not NULL.
 - FieldStrategy.NOT_EMPTY: Inserts the field only when its value is not empty (for String types) or not NULL (for other types).
 - FieldStrategy.NEVER: Never inserts the field, even if the field value is not NULL.
-- FieldStrategy.IGNORED: Ignores validation check, effect is equivalent to "ALWAYS" <Badge text="@Deprecated" type="error"/>
 
 **Configuration Example**:
 
@@ -737,7 +719,7 @@ Controls the field validation strategy during Update operations.
 mybatis-plus:
   global-config:
     db-config:
-      update-strategy: IGNORED
+      update-strategy: ALWAYS
 ```
 
 ### whereStrategy

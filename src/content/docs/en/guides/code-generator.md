@@ -6,7 +6,7 @@ sidebar:
 AutoGenerator is MyBatis-Plus's code generator that enables you to quickly generate code for various modules including Entity, Mapper, Mapper XML, Service, and Controller, significantly improving development efficiency.
 
 :::note
-The legacy code generator is applicable for versions below 3.5.1. If you are using version 3.5.1 or above, please refer to the [new code generator](/guides/new-code-generator/) for configuration and usage. The new code generator is more concise and powerful, and we recommend that everyone upgrade to it.
+This guide covers the legacy generator. See the [new code generator](/en/guides/new-code-generator/) for the current API.
 :::
 
 Demo effect:
@@ -146,7 +146,7 @@ For more detailed configuration, please refer to the [Code Generator Configurati
 
 ### Adding Dependencies
 
-Starting from version `3.0.3`, MyBatis-Plus removed the default dependencies for the code generator and template engine. You need to manually add the relevant dependencies:
+Add dependencies for both the code generator and the template engine.
 
 - Add the code generator dependency
 

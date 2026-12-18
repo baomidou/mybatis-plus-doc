@@ -4,7 +4,7 @@ sidebar:
   order: 12
 ---
 
-MyBatis-Plus provides flexible custom ID generator functionality, allowing developers to customize ID generation strategies according to business requirements. Starting from version 3.3.0, it uses the Snowflake algorithm combined with a UUID without hyphens as the default ID generation method.
+By default, `ASSIGN_ID` uses the Snowflake algorithm and `ASSIGN_UUID` generates a UUID without hyphens. Implement `IdentifierGenerator` to customize ID generation.
 
 **Comparison of Built-in Primary Key Generation Strategies in MyBatis-Plus**
 

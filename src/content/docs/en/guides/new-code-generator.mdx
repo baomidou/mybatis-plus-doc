@@ -40,7 +40,7 @@ FastAutoGenerator.create("url", "username", "password")
 <LastedDependency groupId="com.baomidou" artifactId="mybatis-plus-generator" />
 
 :::note
-The new code generator was added in version 3.5.1 and is not compatible with older versions! If you are using a version below 3.5.1, please refer to the [Code Generator](/guides/code-generator/) for configuration and usage.
+For the legacy generator, see [Code Generator](/en/guides/code-generator/).
 :::
 
 Since the code generator uses a template engine, please introduce your preferred template engine yourself. MyBatis-Plus Generator supports the following template engines:
@@ -88,7 +88,7 @@ The metadata query currently has the following issues:
    - SqlServer: Not supported by the driver.
 3. Suboptimal handling of some PostgreSQL types (e.g., json, jsonb, uuid, xml, money types). Solutions:
    - Convert them to custom types and handle them with a custom TypeHandler.
-   - Extend the typeConvertHandler to handle them (typeName acquisition was added in version 3.5.3.3).
+   - Extend the typeConvertHandler to handle them.
 4. MySQL tinyint field conversion issues:
    - When the field length is 1, it cannot be converted to a Boolean field. It is recommended to add `&tinyInt1isBit=true` when specifying the database connection.
    - When the field length is greater than 1, it defaults to Byte. If you want to convert it to Integer, you can use the following code:
@@ -97,7 +97,6 @@ The metadata query currently has the following issues:
         FastAutoGenerator.create("url", "username", "password")
                 .dataSourceConfig(builder ->
                         builder.typeConvertHandler((globalConfig, typeRegistry, metaInfo) -> {
-                            // Compatible with older versions converting to Integer
                             if (JdbcType.TINYINT == metaInfo.getJdbcType()) {
                                 return DbColumnType.INTEGER;
                             }

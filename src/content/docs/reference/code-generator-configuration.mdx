@@ -4,7 +4,9 @@ sidebar:
   order: 4
 ---
 
-import Badge from "@/components/Badge.astro";
+:::note
+本文介绍旧版代码生成器的配置。新版请参考 [新代码生成器配置](/reference/new-code-generator-configuration/)。
+:::
 
 MyBatis-Plus 代码生成器是一个强大的工具，它能够根据数据库表结构自动生成对应的实体类、Mapper接口、XML映射文件以及Service层代码。这个工具极大地简化了基于MyBatis框架的开发流程，提高了开发效率，尤其是在需要处理大量数据库表时。
 
@@ -331,7 +333,7 @@ dataSourceConfig.setDbType(DbType.MYSQL) // 设置数据库类型为 MySQL
 
 - **描述**：自定义继承的 Controller 类全称，带包名。
 
-### enableSqlFilter <Badge text="Since 3.3.1" type="error"/>
+### enableSqlFilter
 
 - **描述**：默认激活进行 SQL 模糊表名匹配。关闭后，`likeTable` 与 `notLikeTable` 将失效，`include` 和 `exclude` 将使用内存过滤。
 - **默认值**：`true`
@@ -341,7 +343,7 @@ dataSourceConfig.setDbType(DbType.MYSQL) // 设置数据库类型为 MySQL
 
 - **描述**：需要包含的表名，当 `enableSqlFilter` 为 `false` 时，允许正则表达式。
 
-### likeTable <Badge text="Since 3.3.0" type="error"/>
+### likeTable
 
 - **描述**：模糊匹配表名，与 notLikeTable 二选一配置。
 
@@ -349,7 +351,7 @@ dataSourceConfig.setDbType(DbType.MYSQL) // 设置数据库类型为 MySQL
 
 - **描述**：需要排除的表名，当 `enableSqlFilter` 为 `false` 时，允许正则表达式。
 
-### notLikeTable <Badge text="Since 3.3.0" type="error"/>
+### notLikeTable
 
 - **描述**：模糊排除表名，与 likeTable 二选一配置。
 
@@ -358,17 +360,10 @@ dataSourceConfig.setDbType(DbType.MYSQL) // 设置数据库类型为 MySQL
 - **描述**：【实体】是否生成字段常量。
 - **默认值**：`false`
 
-### ~~entityBuilderModel~~ <Badge text="@Deprecated" type="error"/>
-
-- **描述**：【实体】是否为构建者模型.
-- **默认值**：`false`
-- **注意**：自 3.3.2 开始更名为 [chainModel](#chainmodel)
-
-### chainModel <Badge text="Since 3.3.2" type="error"/>
+### chainModel
 
 - **描述**：【实体】是否为链式模型。
 - **默认值**：`false`
-- **注意**：3.3.2 以下版本默认生成了链式模型，3.3.2 以后，默认不生成，如有需要，请开启。
 
 ### entityLombokModel
 

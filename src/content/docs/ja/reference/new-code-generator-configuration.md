@@ -156,9 +156,7 @@ PackageConfig packageConfig = new PackageConfig.Builder()
     .build();
 ```
 
-## テンプレート設定 (TemplateConfig)
-
-注意：MyBatis-Plus 3.5.6 バージョン以降、テンプレート設定は `StrategyConfig` に移行されました。以下は移行後の設定方法です。
+## テンプレート設定
 
 ### 方法説明
 
@@ -175,24 +173,10 @@ PackageConfig packageConfig = new PackageConfig.Builder()
 ### サンプル設定
 
 ```java
-// 3.5.6 より前の設定例
-TemplateConfig templateConfig = new TemplateConfig.Builder()
-    .disable(TemplateType.ENTITY)
-    .entity("/templates/entity.java")
-    .service("/templates/service.java")
-    .serviceImpl("/templates/serviceImpl.java")
-    .mapper("/templates/mapper.java")
-    .mapperXml("/templates/mapper.xml")
-    .controller("/templates/controller.java")
-    .build();
-
-// 3.5.6 以降の設定例
 StrategyConfig strategyConfig = new StrategyConfig.Builder()
     .entityBuilder()
     .javaTemplate("/templates/entity.java") // エンティティクラステンプレートを設定
-    .disable() // エンティティクラスの生成を無効化
     .serviceBuilder()
-    .disableService() // Service 層の生成を無効化
     .serviceTemplate("/templates/service.java") // Service テンプレートを設定
     .serviceImplTemplate("/templates/serviceImpl.java") // ServiceImpl テンプレートを設定
     .build();
@@ -280,7 +264,7 @@ Entity 策略配置は、エンティティクラスの生成ルールをカス�
 | enableFileOverride                          | 生成済みファイルを上書き             | デフォルト値: `false`                                        |
 | enableColumnConstant                        | フィールド定数の生成を有効化         | デフォルト値: `false`                                        |
 | enableChainModel                            | チェーンモデルを有効化               | デフォルト値: `false`                                        |
-| enableLombok                                | Lombok モデルを有効化                | デフォルト値: `false`  デフォルトは Getter,Setter のみ。3.5.10 以降は ToString も追加 |
+| enableLombok                                | Lombok モデルを有効化                | 既定では無効です。有効にすると標準で `@Getter`、`@Setter`、`@ToString` が追加されます。 |
 | enableRemoveIsPrefix                        | Boolean 型フィールドの is プレフィックスを除去 | デフォルト値: `false`                                        |
 | enableTableFieldAnnotation                  | エンティティ生成時のフィールド注釈生成を有効化 | デフォルト値: `false`                                        |
 | enableActiveRecord                          | ActiveRecord モデルを有効化          | デフォルト値: `false`                                        |
@@ -297,12 +281,12 @@ Entity 策略配置は、エンティティクラスの生成ルールをカス�
 | idType(IdType)                              | グローバルな主キータイプ             |                                                              |
 | convertFileName(ConverterFileName)          | ファイル名の変換                     |                                                              |
 | formatFileName(String)                      | ファイル名のフォーマット             |                                                              |
-| toString(boolean)                           | ToString メソッドを生成するかどうか  | デフォルトは true, 3.5.10 以降                               |
-| fieldUseJavaDoc                             | フィールドの JavaDoc コメントを有効化 | デフォルトは true, 3.5.10 以降                               |
-| classAnnotations(ClassAnnotationAttributes) | エンティティクラスの注釈を追加       | 3.5.10 以降                                                  |
-| tableAnnotationHandler                      | テーブル注釈ハンドラー               | 3.5.10 以降                                                  |
-| tableFieldAnnotationHandler                 | フィールド注釈ハンドラー             | 3.5.10 以降                                                  |
-| enableLombok(ClassAnnotationAttributes...)  | Lombok モデルを有効化し Lombok 注釈を設定 | 3.5.10 以降.   @Data 使用例: enableLombok(new ClassAnnotationAttributes("@Data","lombok.Data")) |
+| toString(boolean)                           | ToString メソッドを生成するかどうか  | デフォルトは true |
+| fieldUseJavaDoc                             | フィールドの JavaDoc コメントを有効化 | デフォルトは true |
+| classAnnotations(ClassAnnotationAttributes) | エンティティクラスの注釈を追加       | |
+| tableAnnotationHandler                      | テーブル注釈ハンドラー               | |
+| tableFieldAnnotationHandler                 | フィールド注釈ハンドラー             | |
+| enableLombok(ClassAnnotationAttributes...)  | Lombok モデルを有効化し Lombok 注釈を設定 | @Data 使用例: enableLombok(new ClassAnnotationAttributes("@Data","lombok.Data")) |
 
 #### 設定例
 
@@ -406,7 +390,7 @@ Mapper 戦略設定は、Mapper インターフェースおよび対応する XM
 | convertXmlFileName(ConverterFileName)    | XML ファイル名を変換              |                                    |
 | formatMapperFileName(String)             | Mapper ファイル名をフォーマット   |                                    |
 | formatXmlFileName(String)                | XML 実装クラスファイル名をフォーマット |                                    |
-| generateMapperMethodHandler | Mapperメソッド実装のカスタム生成 | 3.5.10以降                      |
+| generateMapperMethodHandler | Mapperメソッド実装のカスタム生成 |                       |
 
 #### 設定例
 
@@ -448,7 +432,7 @@ FastAutoGenerator.create(url, username, password)
                 injectConfig.customFile(new CustomFile.Builder()
                     .fileName("entityDTO.java") //ファイル名
                     .templatePath("templates/entityDTO.java.ftl") //生成テンプレートのパスを指定
-                    .packageName("dto") //パッケージ名, バージョン3.5.10以降では、packageからカスタムパッケージのフルパスを取得可能。低バージョンでは取得不可。例:package.entityDTO
+                    .packageName("dto") // テンプレート内では package.entityDTO で完全なパッケージ名を取得
                     .build());
       })
     .templateEngine(new FreemarkerTemplateEngine())

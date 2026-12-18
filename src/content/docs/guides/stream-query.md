@@ -4,7 +4,7 @@ sidebar:
   order: 5
 ---
 
-MyBatis-Plus 从 `3.5.4` 版本开始支持流式查询，这是 MyBatis 的原生功能，通过 `ResultHandler` 接口实现结果集的流式查询。这种查询方式适用于数据跑批或处理大数据的业务场景。
+MyBatis-Plus 通过 MyBatis 原生的 `ResultHandler` 接口逐条处理查询结果，适用于批处理和大数据量查询。
 
 在 `BaseMapper` 中，新增了多个重载方法，包括 `selectList`, `selectByMap`, `selectByIds`, `selectMaps`, `selectObjs`，这些方法可以与流式查询结合使用。
 

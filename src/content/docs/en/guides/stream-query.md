@@ -4,7 +4,7 @@ sidebar:
   order: 5
 ---
 
-MyBatis-Plus has supported stream queries since version `3.5.4`. This is a native MyBatis feature implemented through the `ResultHandler` interface for streaming result sets. This query method is suitable for batch data processing or business scenarios handling large datasets.
+MyBatis-Plus uses the MyBatis `ResultHandler` interface to process query results one row at a time, which is useful for batch jobs and large result sets.
 
 In `BaseMapper`, several overloaded methods have been added, including `selectList`, `selectByMap`, `selectBatchIds`, `selectMaps`, and `selectObjs`. These methods can be used in combination with stream queries.
 

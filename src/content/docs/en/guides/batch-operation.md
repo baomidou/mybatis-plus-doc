@@ -11,7 +11,6 @@ Batch operations are a technique for efficiently processing large volumes of dat
 
 ## Feature Overview
 
-- **Supported Version**: `3.5.4 +`
 - **Transaction Control**: Requires manual management (disabled by default)
 - **Execution Result**: Returns batch processing results for business logic to determine success or failure
 - **Data Writing**: Depends on whether the code correctly executes `flushStatements`

@@ -44,10 +44,10 @@ MyBatis-Plus 在生成相关的 SQL 时底层能力同样来自 MyBatis，所以
 一般来说，通过上面的处理就可以避免 SQL 注入攻击了，如果您还不放心，可以使用 MyBatis-Plus 提供的工具类 `SqlInjectionUtils.check(内容)` 来验证字符串是否存在 SQL 注入，如果存在则会抛出对应的异常，
 
 ```java
-// 开启自动检查 SQL 注入 (3.5.3.2+ 版本支持
+// 开启自动检查 SQL 注入
 Wrappers.query().checkSqlInjection().orderByDesc("任意前端传入字段，我们推荐最好是白名单处理，因为可能存在检查覆盖不全情况")
 ​
-// 手动校验方式 (3.4.3.2+ 版本支持)
+// 手动校验方式
 SqlInjectionUtils.check("任意前端传入字段，我们推荐最好是白名单处理，因为可能存在检查覆盖不全情况")
 ```
 
