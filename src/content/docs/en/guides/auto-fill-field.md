@@ -98,7 +98,13 @@ int insertUsers(List<User> users);
 int updateUsers(@Param("ids") List<Long> ids, @Param("record") User user);
 ```
 
-Reference the filled property in custom SQL. For example, use `update_time = #{record.updateTime}` in the `SET` clause of `updateUsers`.
+### Important Notes
+
+**Auto-fill runs after MyBatis evaluates OGNL expressions and before it binds JDBC parameters.** MyBatis first builds the SQL using dynamic tags such as `<if>`. MyBatis-Plus then fills the entity properties.
+
+When generating built-in SQL, MyBatis-Plus includes each field configured for auto-fill on the current operation without an `<if>` check, even if its value is `null`. For SQL generation, this has the same effect as `insertStrategy = FieldStrategy.ALWAYS` on insert or `updateStrategy = FieldStrategy.ALWAYS` on update. Setting `ALWAYS` alone does not trigger auto-fill.
+
+In custom XML, include the assignment directly in the `SET` clause, for example `update_time = #{record.updateTime}` for `updateUsers` above. If you wrap it in `<if test="record.updateTime != null">` and the incoming value is `null`, MyBatis omits the column. Filling the property later will have no effect on `update_time` in the database.
 
 ## When auto-fill does not run
 

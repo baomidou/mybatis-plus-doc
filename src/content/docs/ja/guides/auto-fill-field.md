@@ -98,7 +98,13 @@ int insertUsers(List<User> users);
 int updateUsers(@Param("ids") List<Long> ids, @Param("record") User user);
 ```
 
-カスタム SQL では埋め込み後の値を参照します。例えば、`updateUsers` の `SET` 句に `update_time = #{record.updateTime}` と記述します。
+### 注意事項
+
+**自動埋め込みは OGNL 式の評価後、JDBC パラメーターのバインド前に実行されます。** まず MyBatis が `<if>` などの動的 SQL タグを評価して SQL を生成し、その後 MyBatis-Plus がエンティティのプロパティに値を設定します。
+
+MyBatis-Plus は組み込み SQL の生成時に、対象の操作で自動埋め込みが有効なフィールドを `<if>` で囲まず、値が `null` でも SQL に含めます。SQL の生成に限れば、挿入時は `insertStrategy = FieldStrategy.ALWAYS`、更新時は `updateStrategy = FieldStrategy.ALWAYS` を指定した場合と同じです。`ALWAYS` を指定するだけでは自動埋め込みは実行されません。
+
+カスタム XML でも、上記の `updateUsers` の例では `SET` 句に `update_time = #{record.updateTime}` と直接記述します。この代入式を `<if test="record.updateTime != null">` で囲むと、渡された `updateTime` が `null` の場合に MyBatis はこの列を SQL から除外します。その後プロパティに値が設定されても、データベースの `update_time` は更新されません。
 
 ## 自動埋め込みが実行されない場合
 

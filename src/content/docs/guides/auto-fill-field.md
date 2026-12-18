@@ -98,7 +98,13 @@ int insertUsers(List<User> users);
 int updateUsers(@Param("ids") List<Long> ids, @Param("record") User user);
 ```
 
-自定义 SQL 中要引用填充后的属性。例如，`updateUsers` 的 `SET` 子句可以写成 `update_time = #{record.updateTime}`。
+### 注意事项
+
+**自动填充发生在 OGNL 表达式求值之后、JDBC 参数绑定之前。** MyBatis 先根据 `<if>` 等动态 SQL 标签生成 SQL，MyBatis-Plus 再填充实体属性。
+
+MyBatis-Plus 生成内置 SQL 时，对当前操作启用自动填充的字段不加 `<if>` 判断，即使属性值为 `null` 也会包含该列。就 SQL 生成而言，插入时相当于设置了 `insertStrategy = FieldStrategy.ALWAYS`，更新时相当于设置了 `updateStrategy = FieldStrategy.ALWAYS`。单独设置 `ALWAYS` 不会触发自动填充。
+
+自定义 XML 也应直接写入要填充的列。例如，上面的 `updateUsers` 在 `SET` 中直接写 `update_time = #{record.updateTime}`。如果用 `<if test="record.updateTime != null">` 包裹这段赋值，传入的 `updateTime` 为 `null` 时，MyBatis 就会跳过这一列。即使随后填充了实体属性，数据库中的 `update_time` 也不会更新。
 
 ## 无法自动填充的场景
 
