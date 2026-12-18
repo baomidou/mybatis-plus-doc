@@ -90,6 +90,20 @@ List<SysUser> matches = userMapper.selectList(
 
 These queries compare the entire JSON string in the `VARCHAR` column. Whitespace and key order can affect matching.
 
+#### Reusing a Field's Type Handler in a Lambda Wrapper
+
+In 3.5.17, a Lambda Wrapper automatically uses the field's type handler for supported conditions such as `eq`. Since 3.5.18, that mapping is off by default. If a field declares a handler with `@TableField(typeHandler = ...)`, call `enableAutoMapping()` before adding the condition.
+
+The following example uses `User.otherInfo` from above. The `expectedOtherInfo` variable holds the `OtherInfo` object to match.
+
+```java
+LambdaQueryWrapper<User> wrapper = Wrappers.<User>lambdaQuery()
+    .enableAutoMapping()
+    .eq(User::getOtherInfo, expectedOtherInfo);
+```
+
+`enableAutoMapping()` controls Lambda Wrapper condition parameter binding. Configure query result mapping with the entity's `@TableName(autoResultMap = true)` or an XML `resultMap`.
+
 ## Custom Type Handlers
 
 For PostgreSQL `jsonb` columns, bind a `PGobject` on writes. This handler requires the PostgreSQL JDBC driver and Jackson 2. It inherits deserialization from `JacksonTypeHandler`.
