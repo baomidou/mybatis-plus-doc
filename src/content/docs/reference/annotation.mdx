@@ -74,6 +74,8 @@ public class User {
 
 是否自动构建 resultMap。如果已经设置了 resultMap，这个属性不会生效。
 
+自 **3.5.19** 起，Mapper XML 可直接引用生成的 ResultMap。ID 规则和示例见 [autoResultMap](/guides/auto-result-map/)。
+
 :::note
 MyBatis-Plus 会自动构建一个 resultMap 并注入到 MyBatis 中。但是，一旦注入完成，生成的内容就是静态的，类似于 XML 配置中的内容。在使用与 resultMap 相关的操作时，请注意 typeHandler 的处理。
 

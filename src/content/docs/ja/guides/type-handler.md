@@ -4,116 +4,127 @@ sidebar:
   order: 18
 ---
 
-MyBatisでは、型ハンドラ（TypeHandler）はJavaTypeとJdbcTypeの間の変換を橋渡しする役割を果たします。これらは、SQL文を実行する際にJavaオブジェクトの値をPreparedStatementに設定したり、ResultSetやCallableStatementから値を取得するために使用されます。
-
-MyBatis-Plusは、いくつかの組み込み型ハンドラを提供しており、`TableField`アノテーションを通じてMyBatisコンテナに素早く注入することができ、開発プロセスを簡素化します。
+型ハンドラ（`TypeHandler`）は Java オブジェクトと JDBC の値を相互に変換します。ここでは `Map` を `VARCHAR` 列に保存する例を示します。
 
 > サンプルプロジェクト：👉 [mybatis-plus-sample-typehandler](https://github.com/baomidou/mybatis-plus-samples/tree/master/mybatis-plus-sample-typehandler)
 
 ## JSONフィールド型ハンドラ
 
-MyBatis-Plusは、`AbstractJsonTypeHandler`およびそのサブクラスである`Fastjson2TypeHandler`、`FastjsonTypeHandler`、`GsonTypeHandler`、`JacksonTypeHandler`など、複数のJSON型ハンドラを組み込みで提供しています。これらのハンドラは、JSON文字列とJavaオブジェクトを相互に変換することができます。
+:::note
+MyBatis-Plus 組み込みの JSON 型ハンドラは、JSON を文字列としてのみ読み書きします。`VARCHAR` や `TEXT` などの文字列型の列に適しています。ネイティブの `JSON` や `JSONB` 列でデータベースまたは JDBC ドライバが文字列パラメータを受け付けない場合は、以下の PostgreSQL `jsonb` の例のようにカスタム型ハンドラを使用してください。
+:::
+
+使用する JSON ライブラリに合わせてハンドラを選び、対応する依存関係を追加してください。
+
+| JSON ライブラリ | 型ハンドラ |
+| --- | --- |
+| Jackson 2 | `JacksonTypeHandler` |
+| Jackson 3 | `Jackson3TypeHandler` |
+| Fastjson | `FastjsonTypeHandler` |
+| Fastjson2 | `Fastjson2TypeHandler` |
+| Gson | `GsonTypeHandler` |
 
 ### 設定
 
 ```java
+package com.example;
+
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
+import lombok.Data;
+import java.util.Map;
+
 @Data
-@Accessors(chain = true)
 @TableName(autoResultMap = true)
-public class User {
+public class SysUser {
     private Long id;
 
-    ...
-
-    /**
-     * マッピングアノテーションを有効にする必要があります
-     *
-     * @TableName(autoResultMap = true)
-     *
-     * 対応するJSONハンドラを選択し、適切なJSON解析依存ライブラリが存在することを確認してください
-     */
     @TableField(typeHandler = JacksonTypeHandler.class)
-    // または FastjsonTypeHandler を使用
-    // @TableField(typeHandler = FastjsonTypeHandler.class)
-    private OtherInfo otherInfo;
+    private Map<String, String> otherInfo;
 }
 ```
 
-### XML設定での対応する記述
+- **書き込み時**、`insert(user)` や `updateById(user)` は `@TableField` で指定したハンドラで `otherInfo` を JSON 文字列に変換します。
+- **読み取り時**、`autoResultMap = true` を指定すると MyBatis-Plus が結果マップを自動生成します。`selectById(id)` などはこのマッピングを使い、JSON 文字列を `Map` に戻します。
 
-XMLマッピングファイルでは、`<result>`要素を使用してフィールドの型ハンドラを指定できます。
+### カスタム XML での読み書き
+
+**3.5.19** 以降、クエリでは [autoResultMap](/ja/guides/auto-result-map/) が生成した結果マップを参照して、フィールドの型ハンドラを再利用できます。
 
 ```xml
-<!-- 単一フィールドの型ハンドラ設定 -->
-<result column="other_info" jdbcType="VARCHAR" property="otherInfo" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler" />
-
-<!-- 複数フィールド内の特定フィールドの型ハンドラ設定 -->
-<resultMap id="departmentResultMap" type="com.baomidou...DepartmentVO">
-    <result property="director" column="director" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler" />
-</resultMap>
-<select id="selectPageVO" resultMap="departmentResultMap">
-   select id,name,director from department ...
+<select id="findUser" resultMap="mybatis-plus_SysUser">
+    SELECT id, other_info FROM sys_user WHERE id = #{id}
 </select>
+```
+
+カスタム XML で書き込む場合は、パラメータのプレースホルダーに型ハンドラを指定します。
+
+```xml
+<update id="updateOtherInfo" parameterType="com.example.SysUser">
+    UPDATE sys_user
+    SET other_info = #{otherInfo,typeHandler=com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler}
+    WHERE id = #{id}
+</update>
 ```
 
 ### WrapperクエリでのTypeHandlerの使用
 
-MyBatis-Plus バージョン 3.5.3.2 以降、Wrapperクエリ内で直接TypeHandlerを使用できます。
+Lambda Wrapper のパラメータ自動マッピングは既定で無効です。`eq` 条件を追加する前に `enableAutoMapping()` を呼ぶと、フィールドに設定した型ハンドラで値がバインドされます。
 
 ```java
-Wrappers.<H2User>lambdaQuery()
-    .apply("name={0,typeHandler=" + H2userNameJsonTypeHandler.class.getCanonicalName() + "}", "{\"id\":101,\"name\":\"Tomcat\"}"))
+Map<String, String> info = Collections.singletonMap("city", "Chengdu");
+List<SysUser> users = userMapper.selectList(
+    Wrappers.<SysUser>lambdaQuery()
+        .enableAutoMapping()
+        .eq(SysUser::getOtherInfo, info));
 ```
 
-上記の例から、MyBatis-Plusが複雑なデータ型を扱う際に、より便利で強力な型ハンドラサポートを提供していることがわかります。使用する際は、正しいJSONハンドラを選択し、対応するJSON解析ライブラリの依存関係を導入していることを確認してください。
+また、`apply` のプレースホルダーでハンドラを明示的に指定できます。次の例では上記と同じ `info` をバインドします。
+
+```java
+List<SysUser> matches = userMapper.selectList(
+    Wrappers.<SysUser>lambdaQuery()
+        .apply("other_info = {0,typeHandler=" + JacksonTypeHandler.class.getName() + "}", info));
+```
+
+この例では `VARCHAR` 列の JSON 文字列全体を比較します。空白やキーの順序によって結果が変わることがあります。
 
 ## カスタム型ハンドラ
 
-MyBatis-Plusでは、組み込みの型ハンドラを使用する以外に、開発者は必要に応じてカスタム型ハンドラを定義できます。
-
-例えば、PostgreSQLデータベースを使用する場合、JSONB型のフィールドに遭遇することがあり、その際はカスタムの型ハンドラを作成してJSONBデータを処理することができます。
-
-以下は、カスタムJSONB型ハンドラの例です：
+PostgreSQL の `jsonb` 列には `PGobject` をバインドします。次のハンドラには PostgreSQL JDBC ドライバと Jackson 2 が必要です。読み取りには `JacksonTypeHandler` のデシリアライズ処理を利用します。
 
 > サンプルプロジェクト：👉 [mybatis-plus-sample-jsonb](https://github.com/baomidou/mybatis-plus-samples/tree/master/mybatis-plus-sample-jsonb)
 
 ### カスタム型ハンドラの作成
 
 ```java
+package com.example;
+
 import com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler;
 import org.apache.ibatis.type.JdbcType;
-import org.apache.ibatis.type.MappedJdbcTypes;
-import org.apache.ibatis.type.MappedTypes;
 import org.postgresql.util.PGobject;
 
-import java.sql.CallableStatement;
+import java.lang.reflect.Field;
 import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 
-@MappedTypes({Object.class})
-@MappedJdbcTypes(JdbcType.VARCHAR)
-public class JsonbTypeHandler<T> extends JacksonTypeHandler<T> {
+public class JsonbTypeHandler extends JacksonTypeHandler {
 
-    private final Class<T> clazz;
-
-    public JsonbTypeHandler(Class<T> clazz) {
-        if (clazz == null) {
-            throw new IllegalArgumentException("Type argument cannot be null");
-        }
-        this.clazz = clazz;
+    public JsonbTypeHandler(Class<?> type) {
+        super(type);
     }
 
-    // バージョン3.5.6以降、ジェネリックをサポートするため、このコンストラクタが必要です.
     public JsonbTypeHandler(Class<?> type, Field field) {
         super(type, field);
     }
 
     @Override
-    public void setNonNullParameter(PreparedStatement ps, int i, T parameter, JdbcType jdbcType) throws SQLException {
+    public void setNonNullParameter(PreparedStatement ps, int i, Object parameter,
+                                    JdbcType jdbcType) throws SQLException {
         PGobject jsonbObject = new PGobject();
         jsonbObject.setType("jsonb");
-        jsonObject.setValue(toJson(parameter));
+        jsonbObject.setValue(toJson(parameter));
         ps.setObject(i, jsonbObject);
     }
 }
@@ -121,23 +132,9 @@ public class JsonbTypeHandler<T> extends JacksonTypeHandler<T> {
 
 ### カスタム型ハンドラの使用
 
-エンティティクラスで、`TableField`アノテーションを使用してカスタム型ハンドラを指定します：
+`other_info` 列が `jsonb` 型の場合、上記の `SysUser` のフィールドを次のように定義します。クラスの `autoResultMap = true` はそのままにします。
 
 ```java
-@Data
-@Accessors(chain = true)
-@TableName(autoResultMap = true)
-public class User {
-    private Long id;
-
-    ...
-
-    /**
-     * カスタムJSONB型ハンドラを使用
-     */
-    @TableField(typeHandler = JsonbTypeHandler.class)
-    private OtherInfo otherInfo;
-}
+@TableField(typeHandler = JsonbTypeHandler.class)
+private Map<String, String> otherInfo;
 ```
-
-上記の手順により、PostgreSQLデータベースのJSONB型フィールドを処理するために、MyBatis-PlusでカスタムのJSONB型ハンドラを使用できます。カスタム型ハンドラは非常に高い柔軟性を提供し、開発者が特定のデータベース特性やビジネスニーズに基づいてデータ処理ロジックをカスタマイズできるようにします。

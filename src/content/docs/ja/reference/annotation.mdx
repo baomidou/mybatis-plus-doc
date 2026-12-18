@@ -73,6 +73,8 @@ XML で定義された ResultMap の ID を指定します。この ResultMap �
 
 ResultMap を自動的に構築するかどうかを設定します。すでに resultMap が設定されている場合、この属性は適用されません。
 
+**3.5.19** 以降、Mapper XML から自動生成された ResultMap を直接参照できます。ID の規則と使用例は [autoResultMap](/ja/guides/auto-result-map/) を参照してください。
+
 :::note
 MyBatis-Plus は自動的に resultMap を構築し、MyBatis に注入します。ただし、注入が完了すると、生成される内容は静的なものとなり、XML 設定での内容と同様になります。resultMap に関連する操作を使用する際は、typeHandler の処理に注意してください。
 

@@ -73,6 +73,8 @@ Specifies the ID of the ResultMap defined in your XML file, which maps query res
 
 Whether to automatically build a resultMap. If you have already configured a resultMap, this setting will not take effect.
 
+Since **3.5.19**, mapper XML can reference the generated result map directly. For ID rules and examples, see [autoResultMap](/en/guides/auto-result-map/).
+
 :::note
 MyBatis-Plus automatically builds a resultMap and injects it into MyBatis. However, once the injection is complete, the generated content becomes static, similar to what you would define in XML configuration. When performing operations related to resultMap, pay attention to typeHandler processing.
 
