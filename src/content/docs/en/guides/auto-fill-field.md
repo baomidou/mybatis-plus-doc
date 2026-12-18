@@ -19,10 +19,16 @@ In your entity class, use the `@TableField` annotation to mark which fields requ
 ```java
 public class User {
     @TableField(fill = FieldFill.INSERT)
-    private String createTime;
+    private Long createUserId;
+
+    @TableField(fill = FieldFill.INSERT)
+    private LocalDateTime createTime;
 
     @TableField(fill = FieldFill.UPDATE)
-    private String updateTime;
+    private Long updateUserId;
+
+    @TableField(fill = FieldFill.UPDATE)
+    private LocalDateTime updateTime;
 
     // Other fields...
 }
@@ -41,14 +47,14 @@ public class MyMetaObjectHandler implements MetaObjectHandler {
     @Override
     public void insertFill(MetaObject metaObject) {
         log.info("Starting insert fill...");
-        this.strictInsertFill(metaObject, "createUserId", Long.class, 123456L)
+        this.strictInsertFill(metaObject, "createUserId", Long.class, 123456L);
         this.strictInsertFill(metaObject, "createTime", LocalDateTime.class, LocalDateTime.now());
     }
 
     @Override
     public void updateFill(MetaObject metaObject) {
         log.info("Starting update fill...");
-        this.strictInsertFill(metaObject, "updateUserId", Long.class, 123456L)
+        this.strictUpdateFill(metaObject, "updateUserId", Long.class, 123456L);
         this.strictUpdateFill(metaObject, "updateTime", LocalDateTime.class, LocalDateTime.now());
     }
 }
@@ -79,37 +85,47 @@ class MyMetaObjectHandler : MetaObjectHandler {
 
 Ensure your `MyMetaObjectHandler` class is managed by Spring, which can be achieved using the `@Component` or `@Bean` annotation.
 
-## Important Notes
+## When auto-fill runs
 
-- Auto-fill directly sets values on the entity class properties.
-- If a property has no value, it will be `null` when stored in the database.
-- The default method strategy provided by `MetaObjectHandler` is: if a property has a value, it will not be overwritten; if the fill value is `null`, no filling will occur.
-- Fields must be declared with the `@TableField` annotation, and the `fill` attribute must be set to specify the fill strategy.
-- The fill handler must be declared as a `@Component` or `@Bean` in Spring Boot.
-- Use the `strictInsertFill` or `strictUpdateFill` methods to differentiate fill logic based on the `FieldFill.xxx` annotation, field name, and field type.
-- If differentiation is not needed, you can use the `fillStrategy` method.
-- When using `update(T entity, Wrapper<T> updateWrapper)`, the `entity` cannot be null, otherwise auto-fill will not work.
-- Auto-fill does not occur when using `update(Wrapper<T> updateWrapper)`; you must manually assign values to field conditions.
+Auto-fill sets properties directly on the entity. These examples assume the handler above is registered and the target properties are `null`.
 
-## Parameter Fill Examples
+- `insert(user)` calls `insertFill` to populate `createUserId` and `createTime`.
+- `updateById(user)` and `update(user, wrapper)` call `updateFill` for a non-null entity to populate `updateUserId` and `updateTime`. Set the primary key for `updateById`.
+- For custom mapper inserts and updates, **pass an entity configured for the operation to trigger auto-fill**. The parameter can have any name. For a collection or array of entities, each entity is filled individually.
 
 ```java
-// Insert fill example
-insertFillByCustomMethod1(H2User h2User);
-insertFillByCustomMethod8(H2User[] h2Users);
-insertFillByCustomMethod4(Collection<H2User> h2User);
-
-// Update fill example
-updateFillByCustomMethod2(@Param("coll") Collection<Long> ids, @Param("et") H2User h2User);
-updateFillByCustomMethod4(@Param("colls") Collection<Long> ids, @Param("et") H2User h2User);
+int insertUsers(List<User> users);
+int updateUsers(@Param("ids") List<Long> ids, @Param("record") User user);
 ```
 
-## Failed Fill Example
+Reference the filled property in custom SQL. For example, use `update_time = #{record.updateTime}` in the `SET` clause of `updateUsers`.
+
+## When auto-fill does not run
+
+- `update(wrapper)` delegates to `update(null, wrapper)`. Neither supplies an entity to fill, so only explicitly assigned columns are updated.
+- Passing only IDs or scalar values supplies no entity. The framework also does not recursively search an ordinary DTO for nested entities.
+
+Choose one of the following calls. Passing `new User()` triggers update filling even when the wrapper specifies both the assignments and the conditions.
 
 ```java
-// The method parameter name does not meet the fill condition. Change 'user' to 'et' for correct filling.
-updateFillByCustomMethod3(@Param("coll") Collection<Long> ids, @Param("user") H2User h2User);
+UpdateWrapper<User> wrapper = Wrappers.<User>update()
+    .set("name", "Tom")
+    .eq("id", 1L);
+
+// Update name only
+userMapper.update(wrapper);
+
+// Also fill updateUserId and updateTime
+userMapper.update(new User(), wrapper);
 ```
+
+## Why did a field stay unchanged after the handler ran?
+
+When using `strictInsertFill` or `strictUpdateFill`, check the following.
+
+- **Fill strategy.** Use `FieldFill.INSERT` or `FieldFill.INSERT_UPDATE` for inserts and `FieldFill.UPDATE` or `FieldFill.INSERT_UPDATE` for updates.
+- **Property name and type.** Pass the entity property name `updateTime` instead of the database column `update_time`. The type must match the declared property type, such as `LocalDateTime.class`.
+- **Existing and supplied values.** The default strategy preserves non-null properties and skips null fill values. For example, strict filling preserves an existing `updateTime` when updating a previously loaded entity.
 
 ## FieldFill Enum
 

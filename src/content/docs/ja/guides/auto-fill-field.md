@@ -19,10 +19,16 @@ MyBatis-Plusは、挿入または更新時に作成日時や更新日時など�
 ```java
 public class User {
     @TableField(fill = FieldFill.INSERT)
-    private String createTime;
+    private Long createUserId;
+
+    @TableField(fill = FieldFill.INSERT)
+    private LocalDateTime createTime;
 
     @TableField(fill = FieldFill.UPDATE)
-    private String updateTime;
+    private Long updateUserId;
+
+    @TableField(fill = FieldFill.UPDATE)
+    private LocalDateTime updateTime;
 
     // その他のフィールド...
 }
@@ -41,14 +47,14 @@ public class MyMetaObjectHandler implements MetaObjectHandler {
     @Override
     public void insertFill(MetaObject metaObject) {
         log.info("開始插入填充...");
-        this.strictInsertFill(metaObject, "createUserId", Long.class, 123456L)
+        this.strictInsertFill(metaObject, "createUserId", Long.class, 123456L);
         this.strictInsertFill(metaObject, "createTime", LocalDateTime.class, LocalDateTime.now());
     }
 
     @Override
     public void updateFill(MetaObject metaObject) {
         log.info("開始更新填充...");
-        this.strictInsertFill(metaObject, "updateUserId", Long.class, 123456L)
+        this.strictUpdateFill(metaObject, "updateUserId", Long.class, 123456L);
         this.strictUpdateFill(metaObject, "updateTime", LocalDateTime.class, LocalDateTime.now());
     }
 }
@@ -79,37 +85,47 @@ class MyMetaObjectHandler : MetaObjectHandler {
 
 `MyMetaObjectHandler` クラスが Spring によって管理されていることを確認してください。`@Component` または `@Bean` アノテーションを使用して実現できます。
 
-## 注意事項
+## 自動埋め込みが実行される場合
 
-- 自動埋め込みは、エンティティクラスのプロパティに直接値を設定します。
-- プロパティに値がない場合、データベースに保存される際は `null` になります。
-- `MetaObjectHandler` が提供するデフォルトのメソッド戦略は次の通りです：プロパティに値がある場合は上書きせず、埋め込み値が `null` の場合は埋め込みません。
-- フィールドには `@TableField` アノテーションを宣言し、`fill` 属性を設定して埋め込み戦略を選択する必要があります。
-- 埋め込みハンドラーは Spring Boot で `@Component` または `@Bean` として宣言する必要があります。
-- `strictInsertFill` または `strictUpdateFill` メソッドを使用すると、アノテーション `FieldFill.xxx`、フィールド名、フィールドタイプに基づいて埋め込みロジックを区別できます。
-- 区別が必要ない場合は、`fillStrategy` メソッドを使用できます。
-- `update(T entity, Wrapper<T> updateWrapper)` を使用する場合、`entity` を null にすることはできません。そうしないと自動埋め込みが機能しません。
-- `update(Wrapper<T> updateWrapper)` を使用する場合、自動埋め込みは行われず、フィールド条件を手動で割り当てる必要があります。
+自動埋め込みはエンティティのプロパティに直接値を設定します。以下では、上記のハンドラーが登録済みで、対象のプロパティが `null` であるとします。
 
-## パラメータ埋め込みの例
+- `insert(user)` は `insertFill` を呼び出し、`createUserId` と `createTime` を設定します。
+- `updateById(user)` と `update(user, wrapper)` は、エンティティが非 null の場合に `updateFill` を呼び出し、`updateUserId` と `updateTime` を設定します。`updateById` では主キーも指定してください。
+- カスタム Mapper で挿入・更新する場合、**その操作に対応する自動埋め込みを設定したエンティティを直接渡すと、自動埋め込みが実行されます**。引数名は任意です。エンティティのコレクションや配列では、各要素が対象になります。
 
 ```java
-// 挿入埋め込みの例
-insertFillByCustomMethod1(H2User h2User);
-insertFillByCustomMethod8(H2User[] h2Users);
-insertFillByCustomMethod4(Collection<H2User> h2User);
-
-// 更新埋め込みの例
-updateFillByCustomMethod2(@Param("coll") Collection<Long> ids, @Param("et") H2User h2User);
-updateFillByCustomMethod4(@Param("colls") Collection<Long> ids, @Param("et") H2User h2User);
+int insertUsers(List<User> users);
+int updateUsers(@Param("ids") List<Long> ids, @Param("record") User user);
 ```
 
-## 埋め込みができない例
+カスタム SQL では埋め込み後の値を参照します。例えば、`updateUsers` の `SET` 句に `update_time = #{record.updateTime}` と記述します。
+
+## 自動埋め込みが実行されない場合
+
+- `update(wrapper)` は `update(null, wrapper)` を呼び出します。どちらも対象のエンティティがないため、明示的に指定した列だけが更新されます。
+- ID や単純な値だけを渡す場合も対象のエンティティがありません。通常の DTO のプロパティに格納されたエンティティは再帰的に検索されません。
+
+以下はどちらか一方を実行する例です。更新内容と条件を両方とも Wrapper で指定しても、`new User()` を渡すと更新時の自動埋め込みが実行されます。
 
 ```java
-// メソッドパラメータ名が埋め込み条件を満たしていません。user を et に変更する必要があります
-updateFillByCustomMethod3(@Param("coll") Collection<Long> ids, @Param("user") H2User h2User);
+UpdateWrapper<User> wrapper = Wrappers.<User>update()
+    .set("name", "Tom")
+    .eq("id", 1L);
+
+// name のみを更新
+userMapper.update(wrapper);
+
+// updateUserId と updateTime も設定
+userMapper.update(new User(), wrapper);
 ```
+
+## ハンドラーが実行されても値が変わらない場合
+
+`strictInsertFill` または `strictUpdateFill` を使用する場合は、次の点を確認してください。
+
+- **実行タイミング**。挿入時は `FieldFill.INSERT` または `FieldFill.INSERT_UPDATE`、更新時は `FieldFill.UPDATE` または `FieldFill.INSERT_UPDATE` を指定します。
+- **プロパティ名と型**。データベースの列名 `update_time` ではなく、プロパティ名 `updateTime` を指定します。型は `LocalDateTime.class` など、宣言された型と一致させます。
+- **既存値と設定値**。既定の処理では非 null のプロパティを上書きせず、設定値が `null` の場合も処理をスキップします。例えば、取得済みのエンティティを更新する場合、既存の `updateTime` は保持されます。
 
 ## FieldFill 列挙型
 

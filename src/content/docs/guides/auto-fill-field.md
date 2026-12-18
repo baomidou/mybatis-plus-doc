@@ -19,10 +19,16 @@ MyBatis-Plus 提供了一个便捷的自动填充功能，用于在插入或更�
 ```java
 public class User {
     @TableField(fill = FieldFill.INSERT)
-    private String createTime;
+    private Long createUserId;
+
+    @TableField(fill = FieldFill.INSERT)
+    private LocalDateTime createTime;
 
     @TableField(fill = FieldFill.UPDATE)
-    private String updateTime;
+    private Long updateUserId;
+
+    @TableField(fill = FieldFill.UPDATE)
+    private LocalDateTime updateTime;
 
     // 其他字段...
 }
@@ -41,14 +47,14 @@ public class MyMetaObjectHandler implements MetaObjectHandler {
     @Override
     public void insertFill(MetaObject metaObject) {
         log.info("开始插入填充...");
-        this.strictInsertFill(metaObject, "createUserId", Long.class, 123456L)
+        this.strictInsertFill(metaObject, "createUserId", Long.class, 123456L);
         this.strictInsertFill(metaObject, "createTime", LocalDateTime.class, LocalDateTime.now());
     }
 
     @Override
     public void updateFill(MetaObject metaObject) {
         log.info("开始更新填充...");
-        this.strictInsertFill(metaObject, "updateUserId", Long.class, 123456L)
+        this.strictUpdateFill(metaObject, "updateUserId", Long.class, 123456L);
         this.strictUpdateFill(metaObject, "updateTime", LocalDateTime.class, LocalDateTime.now());
     }
 }
@@ -79,37 +85,47 @@ class MyMetaObjectHandler : MetaObjectHandler {
 
 确保你的 `MyMetaObjectHandler` 类被 Spring 管理，可以通过 `@Component` 或 `@Bean` 注解来实现。
 
-## 注意事项
+## 可以自动填充的场景
 
-- 自动填充是直接给实体类的属性设置值。
-- 如果属性没有值，入库时会是 `null`。
-- `MetaObjectHandler` 提供的默认方法策略是：如果属性有值则不覆盖，如果填充值为 `null` 则不填充。
-- 字段必须声明 `@TableField` 注解，并设置 `fill` 属性来选择填充策略。
-- 填充处理器需要在 Spring Boot 中声明为 `@Component` 或 `@Bean`。
-- 使用 `strictInsertFill` 或 `strictUpdateFill` 方法可以根据注解 `FieldFill.xxx`、字段名和字段类型来区分填充逻辑。
-- 如果不需区分，可以使用 `fillStrategy` 方法。
-- 在 `update(T entity, Wrapper<T> updateWrapper)` 时，`entity` 不能为空，否则自动填充失效。
-- 在 `update(Wrapper<T> updateWrapper)` 时不会自动填充，需要手动赋值字段条件。
+自动填充直接修改实体属性。以下示例假设已注册上面的处理器，且实体中待填充的属性为 `null`。
 
-## 参数填充示例
+- `insert(user)` 调用 `insertFill`，填充 `createUserId` 和 `createTime`。
+- `updateById(user)` 和 `update(user, wrapper)` 在传入非空实体时调用 `updateFill`，填充 `updateUserId` 和 `updateTime`。`updateById` 还需要设置实体主键。
+- 自定义 Mapper 插入或更新时，**只要直接传入配置了对应填充策略的实体，就能触发自动填充**。参数名不限，传入实体集合或数组时会逐个填充。
 
 ```java
-// 插入填充示例
-insertFillByCustomMethod1(H2User h2User);
-insertFillByCustomMethod8(H2User[] h2Users);
-insertFillByCustomMethod4(Collection<H2User> h2User);
-
-// 更新填充示例
-updateFillByCustomMethod2(@Param("coll") Collection<Long> ids, @Param("et") H2User h2User);
-updateFillByCustomMethod4(@Param("colls") Collection<Long> ids, @Param("et") H2User h2User);
+int insertUsers(List<User> users);
+int updateUsers(@Param("ids") List<Long> ids, @Param("record") User user);
 ```
 
-## 无法填充示例
+自定义 SQL 中要引用填充后的属性。例如，`updateUsers` 的 `SET` 子句可以写成 `update_time = #{record.updateTime}`。
+
+## 无法自动填充的场景
+
+- `update(wrapper)` 等同于 `update(null, wrapper)`。两者都没有传入可供填充的实体，只会更新手动指定的列。
+- 只传入 ID、普通字段值，或将实体放在普通 DTO 的属性中时，框架不会递归查找并填充该实体。
+
+下面两种写法任选其一。即使更新内容和条件都写在 Wrapper 中，也可以传入 `new User()` 来触发更新填充。
 
 ```java
-// 方法参数名不满足填充条件，需要将 user 换成 et 才能正确填充
-updateFillByCustomMethod3(@Param("coll") Collection<Long> ids, @Param("user") H2User h2User);
+UpdateWrapper<User> wrapper = Wrappers.<User>update()
+    .set("name", "Tom")
+    .eq("id", 1L);
+
+// 仅更新 name
+userMapper.update(wrapper);
+
+// 同时填充 updateUserId 和 updateTime
+userMapper.update(new User(), wrapper);
 ```
+
+## 处理器已执行，为什么字段没有变化？
+
+使用 `strictInsertFill` 或 `strictUpdateFill` 时，请检查以下条件。
+
+- **填充时机**。插入时字段应标注 `FieldFill.INSERT` 或 `FieldFill.INSERT_UPDATE`，更新时应标注 `FieldFill.UPDATE` 或 `FieldFill.INSERT_UPDATE`。
+- **属性名和类型**。使用实体属性名 `updateTime`，不要传数据库列名 `update_time`。类型必须与属性声明一致，例如 `LocalDateTime.class`。
+- **已有值和填充值**。默认策略会保留非空属性，也会跳过 `null` 填充值。例如，先查询再更新时，原有的 `updateTime` 不会被严格填充覆盖。
 
 ## FieldFill 枚举
 
