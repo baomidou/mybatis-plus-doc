@@ -6,28 +6,25 @@ sidebar:
 
 import LastedDependency from '@/components/LastedDependency.astro';
 
-MyBatis-Plus の導入には以下の環境が必要です。
-
-- JDK 8+
-- Maven または Gradle
+Maven または Gradle で MyBatis-Plus をインストールします。Spring Boot 4 と 3 には JDK 17 以上、Spring Boot 2 には JDK 8 以上が必要です。
 
 :::caution[注意事項]
-一部のプラグインには追加の依存関係が必要です。以下の Maven BOM の例を参考に、必要なモジュールを選択してください。
+Spring Boot のバージョンに合う Starter を一つ選択してください。ページネーションなどのプラグインには SQL 解析モジュールも必要です。下記の [Maven BOM](#maven-bom) の例を参照してください。
 :::
 
 ## リリース版
 
-### Spring Boot2
+### Spring Boot 4 (3.5.13以降)
 
-<LastedDependency groupId="com.baomidou" artifactId="mybatis-plus-boot-starter" />
+<LastedDependency groupId="com.baomidou" artifactId="mybatis-plus-spring-boot4-starter" />
 
-### Spring Boot3
+### Spring Boot 3
 
 <LastedDependency groupId="com.baomidou" artifactId="mybatis-plus-spring-boot3-starter" />
 
-### Spring Boot4 (3.5.13以降)
+### Spring Boot 2
 
-<LastedDependency groupId="com.baomidou" artifactId="mybatis-plus-spring-boot4-starter" />
+<LastedDependency groupId="com.baomidou" artifactId="mybatis-plus-boot-starter" />
 
 ### Spring
 
@@ -81,16 +78,28 @@ repositories {
 }
 ```
 
+## JSqlParser モジュールの選び方
+
+ページネーションなど SQL を解析するプラグインを使う場合は、下表から一つだけ選択してください。JDK 11 以上では、MyBatis-Plus の更新に合わせて標準の JSqlParser バージョンに追従する `mybatis-plus-jsqlparser` を推奨します。JDK 8 では `mybatis-plus-jsqlparser-4.9` を使用してください。
+
+MyBatis-Plus 3.5.19 では、末尾にバージョン番号のないモジュールは `mybatis-plus-jsqlparser-5.4` を依存関係に追加します。MyBatis-Plus の更新時に JSqlParser のバージョンを固定したい場合は、末尾にバージョン番号のあるモジュールを選択してください。末尾の番号は JSqlParser のバージョンを示し、モジュール自体のバージョンは MyBatis-Plus と同じです。
+
+| モジュール | JSqlParser バージョン | 最低 JDK |
+| --- | --- | --- |
+| `mybatis-plus-jsqlparser` | 5.4 | 11 |
+| `mybatis-plus-jsqlparser-5.4` | 5.4 | 11 |
+| `mybatis-plus-jsqlparser-5.2` | 5.2 | 11 |
+| `mybatis-plus-jsqlparser-5.0` | 5.0 | 11 |
+| `mybatis-plus-jsqlparser-4.9` | 4.9 | 8 |
+
 ## Maven BOM
 
->  `maven bom` を使用して依存関係を管理し、バージョン番号の競合を減らします。`jsqlparser 5.0+` バージョンは `jdk8` をサポートしなくなったため、この問題に対処するために `jsqlparser` 依存関係を分離しました。
->  正しい使用方法は、`mybatis-plus-bom` モジュールを導入し、その後 `..starter` と `..jsqlparser..` の依存関係を導入することです。
->
->  mybatis-plus-jsqlparser:  この依存関係は jsqlparser の最新バージョンサポートに合わせて更新されます。
->
->  mybatis-plus-jsqlparser-xx: 特定の jsqlparser バージョンに対応するもので、互換性のない更新が行われるバージョンです。
+`mybatis-plus-bom` をインポートすると、MyBatis-Plus の各モジュールのバージョンを個別に指定する必要がなくなります。以下は Spring Boot 4 に、ページネーションなどのプラグインに必要な SQL 解析モジュールを追加する例です。
 
-- Maven
+- Spring Boot 3 では Starter を `mybatis-plus-spring-boot3-starter` に置き換えます。
+- Spring Boot 2 では Starter を `mybatis-plus-boot-starter` に置き換えます。
+
+### Maven
 
 ```xml
 <dependencyManagement>
@@ -105,51 +114,24 @@ repositories {
     </dependencies>
 </dependencyManagement>
 
-<!-- Spring Boot3 オプションモジュールを導入 -->
-<dependency>
-    <groupId>com.baomidou</groupId>
-    <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
-</dependency>
-
-<!-- JDK 11+ オプションモジュールを導入 -->
-<dependency>
-    <groupId>com.baomidou</groupId>
-    <artifactId>mybatis-plus-jsqlparser</artifactId>
-</dependency>
-
-<!-- Spring Boot2 オプションモジュールを導入 -->
-<dependency>
-    <groupId>com.baomidou</groupId>
-    <artifactId>mybatis-plus-boot-starter</artifactId>
-</dependency>
-
-<!-- JDK 8+ オプションモジュールを導入 -->
-<dependency>
-    <groupId>com.baomidou</groupId>
-    <artifactId>mybatis-plus-jsqlparser-4.9</artifactId>
-</dependency>
+<dependencies>
+    <dependency>
+        <groupId>com.baomidou</groupId>
+        <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>com.baomidou</groupId>
+        <artifactId>mybatis-plus-jsqlparser</artifactId>
+    </dependency>
+</dependencies>
 ```
 
-
-- Gradle
+### Gradle
 
 ```groovy
-// 依存関係管理
-dependencyManagement {
-    imports {
-        mavenBom "com.baomidou:mybatis-plus-bom:3.5.19"
-    }
+dependencies {
+    implementation(platform("com.baomidou:mybatis-plus-bom:3.5.19"))
+    implementation("com.baomidou:mybatis-plus-spring-boot4-starter")
+    implementation("com.baomidou:mybatis-plus-jsqlparser")
 }
-
-// Spring Boot3 オプションモジュールを導入
-implementation("com.baomidou:mybatis-plus-spring-boot3-starter")
-
-// JDK 11+ オプションモジュールを導入
-implementation("com.baomidou:mybatis-plus-jsqlparser")
-
-// Spring Boot2 オプションモジュールを導入
-implementation("com.baomidou:mybatis-plus-boot-starter")
-
-// JDK 8+ オプションモジュールを導入
-implementation("com.baomidou:mybatis-plus-jsqlparser-4.9")
 ```

@@ -1,34 +1,31 @@
 ---
 title: 安装
-description: MyBatis-Plus 安装指南，支持 Spring Boot2、Spring Boot3 和 Spring Boot4。使用 Maven 或 Gradle 快速集成 MyBatis-Plus 到你的项目中。
+description: MyBatis-Plus 安装指南，支持 Spring Boot 4、Spring Boot 3 和 Spring Boot 2。使用 Maven 或 Gradle 快速集成 MyBatis-Plus 到你的项目中。
 sidebar:
   order: 2
 ---
 
 import LastedDependency from '@/components/LastedDependency.astro';
 
-安装 MyBatis-Plus 需要以下环境。
-
-- JDK 8+
-- Maven or Gradle
+使用 Maven 或 Gradle 安装 MyBatis-Plus。Spring Boot 4 和 3 需要 JDK 17+，Spring Boot 2 需要 JDK 8+。
 
 :::caution[注意事项]
-部分插件需要额外的依赖，请按下方 Maven BOM 示例选择对应模块。
+请按项目使用的 Spring Boot 版本选择一个 Starter。分页等插件还需额外引入 SQL 解析模块，见下方 [Maven BOM](#maven-bom) 示例。
 :::
 
 ## Release
 
-### Spring Boot2
+### Spring Boot 4 (自3.5.13开始)
 
-<LastedDependency groupId="com.baomidou" artifactId="mybatis-plus-boot-starter" />
+<LastedDependency groupId="com.baomidou" artifactId="mybatis-plus-spring-boot4-starter" />
 
-### Spring Boot3
+### Spring Boot 3
 
 <LastedDependency groupId="com.baomidou" artifactId="mybatis-plus-spring-boot3-starter" />
 
-### Spring Boot4 (自3.5.13开始)
+### Spring Boot 2
 
-<LastedDependency groupId="com.baomidou" artifactId="mybatis-plus-spring-boot4-starter" />
+<LastedDependency groupId="com.baomidou" artifactId="mybatis-plus-boot-starter" />
 
 ### Spring
 
@@ -82,16 +79,28 @@ repositories {
 }
 ```
 
-## Maven bom
+## 选择 JSqlParser 模块
 
->  使用 `maven bom` 管理依赖，减少版本号的冲突。因为 `jsqlparser 5.0+` 版本不再支持 `jdk8` 针对这个问题解耦 `jsqlparser` 依赖。
->  正确打开姿势，引入 `mybatis-plus-bom` 模块，然后引入 `..starter` 和 `..jsqlparser..` 依赖
->
->  mybatis-plus-jsqlparser:  此依赖会跟着jsqlparser最新版本支持更新
->
->  mybatis-plus-jsqlparser-xx: 为具体的jsqlparser特定支持版本，也就是无法兼容更新的板本。
+使用分页等需要解析 SQL 的插件时，只需引入下表中的一个模块。JDK 11 及以上推荐使用 `mybatis-plus-jsqlparser`，它会随 MyBatis-Plus 升级跟进默认的 JSqlParser 版本。JDK 8 请使用 `mybatis-plus-jsqlparser-4.9`。
 
-- Maven
+以 MyBatis-Plus 3.5.19 为例，无后缀模块默认引入 `mybatis-plus-jsqlparser-5.4`。如果希望升级 MyBatis-Plus 时保持 JSqlParser 版本不变，请直接选择带版本后缀的模块。后缀表示 JSqlParser 版本，模块本身的版本号与 MyBatis-Plus 一致。
+
+| 模块 | JSqlParser 版本 | 最低 JDK |
+| --- | --- | --- |
+| `mybatis-plus-jsqlparser` | 5.4 | 11 |
+| `mybatis-plus-jsqlparser-5.4` | 5.4 | 11 |
+| `mybatis-plus-jsqlparser-5.2` | 5.2 | 11 |
+| `mybatis-plus-jsqlparser-5.0` | 5.0 | 11 |
+| `mybatis-plus-jsqlparser-4.9` | 4.9 | 8 |
+
+## Maven BOM
+
+导入 `mybatis-plus-bom` 后，无需为各个 MyBatis-Plus 模块单独指定版本。以下示例使用 Spring Boot 4，并引入分页等插件所需的 SQL 解析模块。
+
+- Spring Boot 3 项目将 Starter 替换为 `mybatis-plus-spring-boot3-starter`。
+- Spring Boot 2 项目将 Starter 替换为 `mybatis-plus-boot-starter`。
+
+### Maven
 
 ```xml
 <dependencyManagement>
@@ -106,51 +115,24 @@ repositories {
     </dependencies>
 </dependencyManagement>
 
-<!-- spring boot3 引入可选模块 -->
-<dependency>
-    <groupId>com.baomidou</groupId>
-    <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
-</dependency>
-
-<!-- jdk 11+ 引入可选模块 -->
-<dependency>
-    <groupId>com.baomidou</groupId>
-    <artifactId>mybatis-plus-jsqlparser</artifactId>
-</dependency>
-
-<!-- spring boot2 引入可选模块 -->
-<dependency>
-    <groupId>com.baomidou</groupId>
-    <artifactId>mybatis-plus-boot-starter</artifactId>
-</dependency>
-
-<!-- jdk 8+ 引入可选模块 -->
-<dependency>
-    <groupId>com.baomidou</groupId>
-    <artifactId>mybatis-plus-jsqlparser-4.9</artifactId>
-</dependency>
+<dependencies>
+    <dependency>
+        <groupId>com.baomidou</groupId>
+        <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>com.baomidou</groupId>
+        <artifactId>mybatis-plus-jsqlparser</artifactId>
+    </dependency>
+</dependencies>
 ```
 
-
-- Gradle
+### Gradle
 
 ```groovy
-// 依赖管理
-dependencyManagement {
-    imports {
-        mavenBom "com.baomidou:mybatis-plus-bom:3.5.19"
-    }
+dependencies {
+    implementation(platform("com.baomidou:mybatis-plus-bom:3.5.19"))
+    implementation("com.baomidou:mybatis-plus-spring-boot4-starter")
+    implementation("com.baomidou:mybatis-plus-jsqlparser")
 }
-
-// spring boot3 引入可选模块
-implementation("com.baomidou:mybatis-plus-spring-boot3-starter")
-
-// jdk 11+ 引入可选模块
-implementation("com.baomidou:mybatis-plus-jsqlparser")
-
-// spring boot2 引入可选模块
-implementation("com.baomidou:mybatis-plus-boot-starter")
-
-// jdk 8+ 引入可选模块
-implementation("com.baomidou:mybatis-plus-jsqlparser-4.9")
 ```

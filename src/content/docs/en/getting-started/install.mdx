@@ -6,28 +6,25 @@ sidebar:
 
 import LastedDependency from '@/components/LastedDependency.astro';
 
-MyBatis-Plus requires the following tools.
-
-- JDK 8+
-- Maven or Gradle
+Install MyBatis-Plus with Maven or Gradle. Spring Boot 4 and 3 require JDK 17+, while Spring Boot 2 requires JDK 8+.
 
 :::caution[Important Notes]
-Some plugins require additional dependencies. See the Maven BOM examples below to select the modules you need.
+Choose one starter for your Spring Boot version. Plugins such as pagination also require a SQL parser module. See the [Maven BOM](#maven-bom) examples below.
 :::
 
 ## Release
 
-### Spring Boot2
+### Spring Boot 4 (Starting from 3.5.13)
 
-<LastedDependency groupId="com.baomidou" artifactId="mybatis-plus-boot-starter" />
+<LastedDependency groupId="com.baomidou" artifactId="mybatis-plus-spring-boot4-starter" />
 
-### Spring Boot3
+### Spring Boot 3
 
 <LastedDependency groupId="com.baomidou" artifactId="mybatis-plus-spring-boot3-starter" />
 
-### Spring Boot4 (Starting from 3.5.13)
+### Spring Boot 2
 
-<LastedDependency groupId="com.baomidou" artifactId="mybatis-plus-spring-boot4-starter" />
+<LastedDependency groupId="com.baomidou" artifactId="mybatis-plus-boot-starter" />
 
 ### Spring
 
@@ -81,16 +78,28 @@ repositories {
 }
 ```
 
-## Maven bom
+## Choosing a JSqlParser module
 
-> Use `maven bom` to manage dependencies and reduce version conflicts. Because `jsqlparser 5.0+` versions no longer support `jdk8`, the `jsqlparser` dependency has been decoupled to address this issue.
-> The correct approach is to introduce the `mybatis-plus-bom` module, then introduce the `..starter` and `..jsqlparser..` dependencies.
->
-> mybatis-plus-jsqlparser: This dependency will be updated following the latest jsqlparser version support.
->
-> mybatis-plus-jsqlparser-xx: These are specific jsqlparser versions for particular support, i.e., versions that cannot be compatibly updated.
+For plugins that parse SQL, such as pagination, add only one module from the table. On JDK 11 or later, we recommend `mybatis-plus-jsqlparser`, which follows the default JSqlParser version as you upgrade MyBatis-Plus. On JDK 8, use `mybatis-plus-jsqlparser-4.9`.
 
-- Maven
+In MyBatis-Plus 3.5.19, the module without a suffix pulls in `mybatis-plus-jsqlparser-5.4`. To keep the same JSqlParser version when upgrading MyBatis-Plus, choose a module with a version suffix. The suffix identifies the JSqlParser version. The module itself uses the MyBatis-Plus version.
+
+| Module | JSqlParser version | Minimum JDK |
+| --- | --- | --- |
+| `mybatis-plus-jsqlparser` | 5.4 | 11 |
+| `mybatis-plus-jsqlparser-5.4` | 5.4 | 11 |
+| `mybatis-plus-jsqlparser-5.2` | 5.2 | 11 |
+| `mybatis-plus-jsqlparser-5.0` | 5.0 | 11 |
+| `mybatis-plus-jsqlparser-4.9` | 4.9 | 8 |
+
+## Maven BOM
+
+Import `mybatis-plus-bom` to manage versions for all MyBatis-Plus modules. The examples use Spring Boot 4 and include the SQL parser module required by plugins such as pagination.
+
+- For Spring Boot 3, replace the starter with `mybatis-plus-spring-boot3-starter`.
+- For Spring Boot 2, replace the starter with `mybatis-plus-boot-starter`.
+
+### Maven
 
 ```xml
 <dependencyManagement>
@@ -105,51 +114,24 @@ repositories {
     </dependencies>
 </dependencyManagement>
 
-<!-- spring boot3 optional module -->
-<dependency>
-    <groupId>com.baomidou</groupId>
-    <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
-</dependency>
-
-<!-- jdk 11+ optional module -->
-<dependency>
-    <groupId>com.baomidou</groupId>
-    <artifactId>mybatis-plus-jsqlparser</artifactId>
-</dependency>
-
-<!-- spring boot2 optional module -->
-<dependency>
-    <groupId>com.baomidou</groupId>
-    <artifactId>mybatis-plus-boot-starter</artifactId>
-</dependency>
-
-<!-- jdk 8+ optional module -->
-<dependency>
-    <groupId>com.baomidou</groupId>
-    <artifactId>mybatis-plus-jsqlparser-4.9</artifactId>
-</dependency>
+<dependencies>
+    <dependency>
+        <groupId>com.baomidou</groupId>
+        <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>com.baomidou</groupId>
+        <artifactId>mybatis-plus-jsqlparser</artifactId>
+    </dependency>
+</dependencies>
 ```
 
-
-- Gradle
+### Gradle
 
 ```groovy
-// Dependency management
-dependencyManagement {
-    imports {
-        mavenBom "com.baomidou:mybatis-plus-bom:3.5.19"
-    }
+dependencies {
+    implementation(platform("com.baomidou:mybatis-plus-bom:3.5.19"))
+    implementation("com.baomidou:mybatis-plus-spring-boot4-starter")
+    implementation("com.baomidou:mybatis-plus-jsqlparser")
 }
-
-// spring boot3 optional module
-implementation("com.baomidou:mybatis-plus-spring-boot3-starter")
-
-// jdk 11+ optional module
-implementation("com.baomidou:mybatis-plus-jsqlparser")
-
-// spring boot2 optional module
-implementation("com.baomidou:mybatis-plus-boot-starter")
-
-// jdk 8+ optional module
-implementation("com.baomidou:mybatis-plus-jsqlparser-4.9")
 ```
