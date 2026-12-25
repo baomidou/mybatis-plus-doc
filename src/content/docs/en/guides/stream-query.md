@@ -18,10 +18,10 @@ Note that in older versions of MyBatis-Plus, using a custom `ResultHandler` with
 
 ## Usage Examples
 
-The following example code demonstrates how to use stream queries, showing how to pull data from the database in batches using pagination for processing, and how to retrieve all records from a table for processing.
+The first example uses the [pagination plugin](/en/plugins/pagination/) (`PaginationInnerInterceptor`) to process only the first page, up to 100,000 rows. The `ResultHandler` processes the rows returned by this query and does not fetch the next page. To process successive pages, order by a unique key and request each page in turn. The second example processes all matching rows without pagination.
 
 ```java
-// Using pagination to pull data from the database in batches for processing, e.g., fetching 100,000 records from the database for data processing
+// Process only the first page, up to 100,000 rows
 Page<H2User> page = new Page<>(1, 100000);
 baseMapper.selectList(page, Wrappers.emptyWrapper(), new ResultHandler<H2User>() {
     int count = 0;

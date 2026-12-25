@@ -18,10 +18,10 @@ MyBatis-Plus 通过 MyBatis 原生的 `ResultHandler` 接口逐条处理查询�
 
 ## 使用示例
 
-以下是使用流式查询的示例代码，展示了如何结合分页从数据库中拉取数据进行批量处理，以及如何获取表中的所有记录进行处理。
+第一个示例使用[分页插件](/plugins/pagination/)（`PaginationInnerInterceptor`），只处理第 1 页，最多 10 万条记录。`ResultHandler` 逐条处理本次查询的结果，不会自动请求下一页。若要逐页处理，请按唯一键稳定排序，并依次查询后续页。第二个示例不分页，处理所有匹配的记录。
 
 ```java
-// 结合分页，按批次从数据库拉取数据出来跑批，例如从数据库获取10万记录，做数据处理
+// 只处理第 1 页，最多 10 万条记录
 Page<H2User> page = new Page<>(1, 100000);
 baseMapper.selectList(page, Wrappers.emptyWrapper(), new ResultHandler<H2User>() {
     int count = 0;
